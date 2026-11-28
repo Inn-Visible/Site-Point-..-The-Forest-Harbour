@@ -1154,6 +1154,7 @@ f.appendChild(d); })();</script>
 /* ---- THE REFRESHER \u00b7 offline confirmation \u00b7 one rock, one truth ---- */
 (function(){
 var LIVE=['hive-core-v1','hive-kit-v1','hive-tiles-v1','hive-gis-tiles-v1'];
+  function askNames(){ try{ if(navigator.serviceWorker&&navigator.serviceWorker.controller) navigator.serviceWorker.controller.postMessage('hive-names'); }catch(e){} } if(navigator.serviceWorker&&navigator.serviceWorker.addEventListener) navigator.serviceWorker.addEventListener('message',function(ev){ if(ev.data&&ev.data.hiveNames){ LIVE=ev.data.hiveNames; recount(); } });
 var KNOWN=['index.html','core.html','eigen.html','axiom.html','keystone.html','baseline.html','regiment.html','crunch.html','gate.html','cover.html','resume.html','press.html','radicans.html'];
 var sec=document.createElement('section'); sec.id='refresherSec';
 sec.style.cssText='max-width:980px;margin:0 auto;border:1px solid #223041;background:linear-gradient(180deg,#101623,#0e141b);padding:18px 16px;font-family:ui-monospace,Consolas,monospace;color:#93a1b0;box-shadow:0 6px 24px rgba(0,0,0,.45)';
@@ -1217,7 +1218,7 @@ function recount(){
   }); }); });
  });
 }
-function mount(){ var h=document.getElementById('ksP-refresher'); if(!h) return setTimeout(mount,400); if(sec.parentNode) return; h.appendChild(sec); wire(); recount(); }
+function mount(){ var h=document.getElementById('ksP-refresher'); if(!h) return setTimeout(mount,400); if(sec.parentNode) return; h.appendChild(sec); wire(); recount(); askNames(); }
 function wire(){
  addEventListener('online',paintWire); addEventListener('offline',paintWire);
  document.getElementById('rfSeed').onclick=function(){ var b=this, o=b.textContent;
