@@ -1232,7 +1232,7 @@ function paintDeed(){
   +(rows.length>14?('<div style="color:#5c6875">\u00b7 '+(rows.length-14)+' more keys</div>'):'');
  var q=document.getElementById('rfQuota'), pct=Math.min(100,Math.round(total/5120*100));
  q.innerHTML='<div style="height:4px;border:1px solid #223041"><div style="height:100%;width:'+pct+'%;background:'+(pct>80?'#c8452c':(pct>50?'#d9a83a':'#58a36a'))+'"></div></div>'
-  +'<div style="margin-top:4px;color:#5c6875">'+total+'kb of ~5120kb \u00b7 '+pct+'%</div>';
+  +'<div style="margin-top:4px;color:#5c6875">'+Math.round(total)+'kb of ~5120kb \u00b7 '+pct+'%</div>';
  document.getElementById('rfLine').textContent='stone lineage \u00b7 last cut '+(localStorage.getItem('hive_stone_cut')||'never')+' \u00b7 last pour '+(localStorage.getItem('hive_stone_pour')||'never');
 }
 function mount(){ var h=document.getElementById('ksP-refresher'); if(!h) return setTimeout(mount,400); if(sec.parentNode) return; h.appendChild(sec); wire(); recount(); paintDeed(); askNames(); setInterval(paintDeed,6000); }
