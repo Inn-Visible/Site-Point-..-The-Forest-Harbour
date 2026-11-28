@@ -87,7 +87,7 @@ var KEY='hive_radicans';
 var S=null;
 try{ S=JSON.parse(localStorage.getItem(KEY)||'null'); }catch(e){}
 if(!S){ try{ S=JSON.parse(localStorage.getItem('hive_cracker')||'null'); }catch(e){} }
-if(!S) S={topics:{},projects:[],iv:1};
+if(!S) S={topics:{},projects:[],iv:2};
 if(!S.topics) S.topics={}; if(!S.projects) S.projects=[];
 if(!S.view) S.view='house';
 if(!S.names) S.names={};
@@ -109,10 +109,10 @@ var CUR=[
 {s:'application',e:['e.app','embedded systems'],c:['c.app','material processing']}];
 var NAMES={}; CUR.forEach(function(r){ NAMES[r.e[0]]=r.e[1]; NAMES[r.c[0]]=r.c[1]; });
 NAMES['s.prog']='programming'; NAMES['s.num']='numerical methods'; NAMES['s.lab']='instrumentation & lab'; NAMES['s.exp']='shared experience';
+function nameOf(id){ return NAMES[id]||S.names[id]||id; }
 function T(id){ if(!S.topics[id]) S.topics[id]={st:'queue',pg:0,note:'',sess:[],proj:''}; return S.topics[id]; }
 var selT='c.spec';
-/* ---- grid ---- */
-function nameOf(id){ return NAMES[id]||S.names[id]||id; }
+/* ---- grid + roadwright ---- */
 function renderGrid(){
 var g=el('grid'); g.innerHTML='';
 el('spineBox').style.display=S.view==='house'?'':'none';
@@ -122,6 +122,9 @@ el('vwCustom').className=S.view==='custom'?'on':'';
 el('curHd').textContent=S.view==='house'?'the curriculum \u00b7 electrical road \u00b7 chemical road':('the curriculum \u00b7 '+(S.custom.title||'my roads')+' \u00b7 '+(S.custom.ha||'road one')+' \u00b7 '+(S.custom.hb||'road two'));
 el('vwL').textContent=S.view==='house'?'the house roads \u00b7 electro-chemical':'custom roads \u00b7 yours to shape';
 var rows=S.view==='house'?CUR:S.custom.rows;
+if(S.view==='custom'&&!rows.length){
+var hint=document.createElement('div'); hint.className='mini'; hint.style.marginTop='8px';
+hint.textContent='the roadwright is bare \u00b7 + stage row lays the first road'; g.appendChild(hint); }
 rows.forEach(function(r,i){
 var row=document.createElement('div'); row.className='krow';
 row.innerHTML='<span class="kl" data-kl="'+i+'">'+esc(r.s||'')+'</span>';
@@ -172,12 +175,10 @@ save(); renderGrid(); };
 [['cuTitle','title'],['cuHa','ha'],['cuHb','hb']].forEach(function(p){
 el(p[0]).oninput=function(){ S.custom[p[1]]=this.value; save();
 el('curHd').textContent='the curriculum \u00b7 '+(S.custom.title||'my roads')+' \u00b7 '+(S.custom.ha||'road one')+' \u00b7 '+(S.custom.hb||'road two'); }; });
-
-  
-/* ---- detail ---- */
+/* ---- topic root ---- */
 function renderDetail(){
 var t=T(selT), c=el('tpCard'); c.innerHTML='';
-c.innerHTML='<div class="hd" style="font-size:12px">'+esc(nameof(selT))+' \u00b7 the topic root</div>'
+c.innerHTML='<div class="hd" style="font-size:12px">'+esc(nameOf(selT))+' \u00b7 the topic root</div>'
 +'<div class="row" style="margin-top:8px">'
 +'<button id="tpSt" style="border-color:'+SC[t.st]+';color:'+SC[t.st]+'">'+t.st+'</button>'
 +'<input id="tpPg" type="range" min="0" max="100" value="'+t.pg+'" style="flex:1;min-width:120px">'
@@ -203,8 +204,7 @@ S.projects.forEach(function(p){ var o=document.createElement('option'); o.value=
 ps.value=t.proj||'';
 ps.onchange=function(){ t.proj=this.value; save(); renderProjects(); };
 el('ssAdd').onclick=function(){
-var m=el('ssMin').value, x=el('ssTxt').value.trim();
-t.sess.unshift({d:iso(new Date()),m:el('ssM').value,mins:parseInt(m,10)||0,txt:x});
+t.sess.unshift({d:iso(new Date()),m:el('ssM').value,mins:parseInt(el('ssMin').value,10)||0,txt:el('ssTxt').value.trim()});
 el('ssMin').value=''; el('ssTxt').value=''; save(); renderDetail(); renderTally(); };
 var L=el('ssList'); L.innerHTML='';
 t.sess.slice(0,8).forEach(function(s2,i){
@@ -253,7 +253,7 @@ r.querySelector('.x').onclick=function(){ p.log.splice(j,1); save(); renderProje
 ll.appendChild(r); });
 L.appendChild(d); });
 }
-/* ---- tally ---- */
+/* ---- root score ---- */
 function allSess(){
 var out=[];
 Object.keys(S.topics).forEach(function(k){ T(k).sess.forEach(function(s){ out.push(s); }); });
