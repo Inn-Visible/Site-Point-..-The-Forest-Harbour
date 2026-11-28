@@ -1241,9 +1241,30 @@ function wire(){
   });
  };
  document.getElementById('rfClear').onclick=function(){
-  if(!confirm('clear the rock? every seated page AND every poured tile dies \u00b7 the house needs the wire to rebuild.')) return;
+  if(!confirm('clear the rock? every seated page AND every poured tile dies \u00b7 the house needs the wire to rebuild \u00b7 your books (regiment, notes, desks, budgets, roots) live in another cabinet and survive this untouched.')) return;
   Promise.all(LIVE.map(function(k){ return caches.delete(k).catch(function(){}); })).then(function(){ recount(); });
  };
+ document.getElementById('rfCut').onclick=function(){ var b=this, o=b.textContent;
+  var data={}; for(var i=0;i<localStorage.length;i++){ var k=localStorage.key(i); data[k]=localStorage.getItem(k); }
+  var stone={house:'inn.visible', t:new Date().toISOString(), glass:location.host, keys:Object.keys(data).length, data:data};
+  var a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(stone)],{type:'application/json'}));
+  a.download='innvisible-stone-'+new Date().toISOString().slice(0,10)+'.json';
+  document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },400);
+  b.textContent='stone cut \u00b7 '+stone.keys+' keys'; setTimeout(function(){ b.textContent=o; },2000); };
+ document.getElementById('rfPour').onclick=function(){ document.getElementById('rfStone').click(); };
+ document.getElementById('rfStone').onchange=function(){ var f=this.files&&this.files[0], inp=this; if(!f) return;
+  var r=new FileReader();
+  r.onload=function(){ var s=null; try{ s=JSON.parse(r.result); }catch(e){ s=null; }
+   if(!s||!s.data){ alert('not a house stone'); inp.value=''; return; }
+   var ks=Object.keys(s.data);
+   if(!confirm('pour '+ks.length+' keys from the stone cut '+String(s.t||'').slice(0,10)+'? matching keys on this glass are overwritten \u00b7 the rest stay.')){ inp.value=''; return; }
+   ks.forEach(function(k){ try{ localStorage.setItem(k, s.data[k]); }catch(e){} });
+   inp.value=''; alert('poured \u00b7 reload the house to wear it'); };
+  r.readAsText(f); };
+
+
+  
  document.addEventListener('click',function(e){ var t=e.target&&e.target.closest?e.target.closest('#ksTabs button'):null; if(t&&t.getAttribute('data-t')==='refresher') setTimeout(recount,60); });
  addEventListener('hashchange',function(){ if(location.hash.replace('#','')==='refresher') setTimeout(recount,60); });
 }
