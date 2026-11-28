@@ -194,8 +194,10 @@ addEventListener('pointerup',function(){
   if(!drag) return;
   if(drag.k==='draw'&&live){ S.pages[S.cur].push(live); S.redo[S.cur]=[]; live=null; save(); }
   if(drag.k==='grp'&&moving&&moving.img){ if((drag.moved||0)<6/view.z){ stamp(); } else { save(); render(); } }
-  if(drag.k==='sel'){ if(sel&&Math.abs(sel.x1-sel.x0)>8&&Math.abs(sel.y1-sel.y0)>8){
-      liftRegion([Math.min(sel.x0,sel.x1),Math.min(sel.y0,sel.y1),Math.max(sel.x0,sel.x1),Math.max(sel.y0,sel.y1)],null); }
+    if(drag.k==='sel'){ if(sel&&Math.abs(sel.x1-sel.x0)>8&&Math.abs(sel.y1-sel.y0)>8){
+      var r0=[Math.min(sel.x0,sel.x1),Math.min(sel.y0,sel.y1),Math.max(sel.x0,sel.x1),Math.max(sel.y0,sel.y1)];
+      var pad=14/view.z;
+      if(!liftRegion(r0,null)&&!liftRegion([r0[0]-pad,r0[1]-pad,r0[2]+pad,r0[3]+pad],null)) flash('nothing wholly inside \u00b7 crossing ink stays'); }
     else if(sel){ grabAt([sel.x0,sel.y0]); }
     sel=null; }
   drag=null; render();
@@ -217,7 +219,7 @@ function extract(list,r){ var g=inkOnly(list);
   return {img:t, w:swd/D/view.z, h:shd/D/view.z, x:r[0], y:r[1]}; }
 function liftRegion(r,w){ var pg=S.pages[S.cur]||[], inside=[], i, b;
   for(i=0;i<pg.length;i++){ b=bbox(pg[i]); if(fullyIn(b,r,2)) inside.push(i); }
-  if(!inside.length){ flash('nothing wholly inside \u00b7 crossing ink stays'); return false; }
+  if(!inside.length){ return false; }
   var ex=extract(inside.map(function(k){ return pg[k]; }),r); if(!ex) return false;
   lastLift={removed:inside.map(function(k){ return {i:k,o:pg[k]}; }), added:null};
   inside.slice().sort(function(a,b2){ return b2-a; }).forEach(function(k){ pg.splice(k,1); });
@@ -225,28 +227,50 @@ function liftRegion(r,w){ var pg=S.pages[S.cur]||[], inside=[], i, b;
   moving.b=[moving.x,moving.y,moving.x+moving.w,moving.y+moving.h];
   save(); render(); flash('grabbed \u00b7 tap to set down');
   return true; }
+ function liftOne(i,w){ var pg=S.pages[S.cur], o=pg[i], b=bbox(o);
+  var r=[b[0]-2,b[1]-2,b[2]+2,b[3]+2];
+  var ex=extract([o],r); if(!ex) return false;
+  lastLift={removed:[{i:i,o:o}],added:null};
+  pg.splice(i,1);
+  moving={img:ex.img,w:ex.w,h:ex.h,x:r[0],y:r[1],gx:(w?w[0]-r[0]:ex.w/2),gy:(w?w[1]-r[1]:ex.h/2)};
+  moving.b=[moving.x,moving.y,moving.x+moving.w,moving.y+moving.h];
+  save(); render(); flash('grabbed the whole stroke \u00b7 tap to set down');
+  return true; }
 function grabAt(w){ var pg=S.pages[S.cur]||[]; if(!pg.length) return false;
   var g=inkOnly(pg), d=devOf(w), Wd=cv.width, Hd=cv.height;
   if(d[0]<0||d[1]<0||d[0]>=Wd||d[1]>=Hd) return false;
   var da=g.getImageData(0,0,Wd,Hd).data;
-  var sx=d[0], sy=d[1], found=false, R=16;
-  for(var r=0;r<=R&&!found;r++){ for(var yy=-r;yy<=r&&!found;yy++){ for(var xx=-r;xx<=r&&!found;xx++){
-    if(Math.max(Math.abs(xx),Math.abs(yy))!==r) continue;
-    var X=d[0]+xx, Y=d[1]+yy; if(X<0||Y<0||X>=Wd||Y>=Hd) continue;
-    if(da[(Y*Wd+X)*4+3]>=12){ sx=X; sy=Y; found=true; } } } }
-  if(!found){ flash('missed \u00b7 tap on the ink'); return false; }
-  var visited=new Uint8Array(Wd*Hd), stack=[sy*Wd+sx]; visited[sy*Wd+sx]=1;
-  var minX=sx,maxX=sx,minY=sy,maxY=sy,n=0;
-  while(stack.length){ var p=stack.pop(), px=p%Wd, py=(p-px)/Wd; n++;
-    if(px<minX)minX=px; if(px>maxX)maxX=px; if(py<minY)minY=py; if(py>maxY)maxY=py;
-    if(px>0&&!visited[p-1]&&da[(p-1)*4+3]>=12){visited[p-1]=1;stack.push(p-1);}
-    if(px<Wd-1&&!visited[p+1]&&da[(p+1)*4+3]>=12){visited[p+1]=1;stack.push(p+1);}
-    if(py>0&&!visited[p-Wd]&&da[(p-Wd)*4+3]>=12){visited[p-Wd]=1;stack.push(p-Wd);}
-    if(py<Hd-1&&!visited[p+Wd]&&da[(p+Wd)*4+3]>=12){visited[p+Wd]=1;stack.push(p+Wd);} }
-  if(n<4) return false;
-  if(n>400000){ flash('too connected \u00b7 drag a box instead'); return false; }
-  var w0=[(minX/D-view.x)/view.z,(minY/D-view.y)/view.z], w1=[((maxX+1)/D-view.x)/view.z,((maxY+1)/D-view.y)/view.z];
-  return liftRegion([w0[0],w0[1],w1[0],w1[1]], w); }
+  var R=Math.max(18,Math.round(18*D));
+  function attempt(th){
+    var sx=-1, sy=-1, found=false;
+    for(var r=0;r<=R&&!found;r++){ for(var yy=-r;yy<=r&&!found;yy++){ for(var xx=-r;xx<=r&&!found;xx++){
+      if(Math.max(Math.abs(xx),Math.abs(yy))!==r) continue;
+      var X=d[0]+xx, Y=d[1]+yy; if(X<0||Y<0||X>=Wd||Y>=Hd) continue;
+      if(da[(Y*Wd+X)*4+3]>=th){ sx=X; sy=Y; found=true; } } } }
+    if(!found) return null;
+    var visited=new Uint8Array(Wd*Hd), stack=[sy*Wd+sx]; visited[sy*Wd+sx]=1;
+    var minX=sx,maxX=sx,minY=sy,maxY=sy,n=0;
+    while(stack.length){ var p=stack.pop(), px=p%Wd, py=(p-px)/Wd; n++;
+      if(px<minX)minX=px; if(px>maxX)maxX=px; if(py<minY)minY=py; if(py>maxY)maxY=py;
+      if(px>0&&!visited[p-1]&&da[(p-1)*4+3]>=th){visited[p-1]=1;stack.push(p-1);}
+      if(px<Wd-1&&!visited[p+1]&&da[(p+1)*4+3]>=th){visited[p+1]=1;stack.push(p+1);}
+      if(py>0&&!visited[p-Wd]&&da[(p-Wd)*4+3]>=th){visited[p-Wd]=1;stack.push(p-Wd);}
+      if(py<Hd-1&&!visited[p+Wd]&&da[(p+Wd)*4+3]>=th){visited[p+Wd]=1;stack.push(p+Wd);}
+      if(px>0&&py>0&&!visited[p-Wd-1]&&da[(p-Wd-1)*4+3]>=th){visited[p-Wd-1]=1;stack.push(p-Wd-1);}
+      if(px<Wd-1&&py>0&&!visited[p-Wd+1]&&da[(p-Wd+1)*4+3]>=th){visited[p-Wd+1]=1;stack.push(p-Wd+1);}
+      if(px>0&&py<Hd-1&&!visited[p+Wd-1]&&da[(p+Wd-1)*4+3]>=th){visited[p+Wd-1]=1;stack.push(p+Wd-1);}
+      if(px<Wd-1&&py<Hd-1&&!visited[p+Wd+1]&&da[(p+Wd+1)*4+3]>=th){visited[p+Wd+1]=1;stack.push(p+Wd+1);} }
+    if(n<4) return null;
+    if(n>400000) return 'big';
+    return {minX:minX,minY:minY,maxX:maxX,maxY:maxY};
+  }
+  var res=attempt(8)||attempt(3);
+  if(res==='big'){ flash('too connected \u00b7 drag a box instead'); return false; }
+  if(res){ var w0=[(res.minX/D-view.x)/view.z,(res.minY/D-view.y)/view.z], w1=[((res.maxX+1)/D-view.x)/view.z,((res.maxY+1)/D-view.y)/view.z];
+    if(liftRegion([w0[0],w0[1],w1[0],w1[1]], w)) return true; }
+  var hi=hit(w);
+  if(hi>=0) return liftOne(hi,w);
+  flash('missed \u00b7 tap on the ink'); return false; }
 function stamp(){ if(!moving||!moving.img) return; var pg=S.pages[S.cur];
   var src=moving.img.toDataURL();
   var obj={t:'i',src:src,im:moving.img,p:[moving.x,moving.y],w:moving.w,h:moving.h};
