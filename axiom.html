@@ -165,8 +165,8 @@ var S=null; try{ S=JSON.parse(localStorage.getItem('hive_radicans')||'null'); }c
 var tot={learn:0,teach:0,apply:0}, days={}, hands=[], feeds=[];
 if(S&&S.topics){ Object.keys(S.topics).forEach(function(k){ var t=S.topics[k];
 (t.sess||[]).forEach(function(s){ tot[s.m]=(tot[s.m]||0)+(s.mins||0); days[s.d]=(days[s.d]||0)+(s.mins||0); });
-if(t.st==='learning'||t.st==='teaching') hands.push(NAMES[k]||k);
-if(t.proj) feeds.push(NAMES[k]||k); }); }
+if(t.st==='learning'||t.st==='teaching') hands.push((S.names&&S.names[k])||NAMES[k]||k);
+if(t.proj) feeds.push((S.names&&S.names[k])||NAMES[k]||k); }); }
 var proj=(S&&S.projects)?S.projects.length:0;
 if(S&&S.projects){ S.projects.forEach(function(p){ (p.log||[]).forEach(function(s){ tot.apply+=(s.mins||0); days[s.d]=(days[s.d]||0)+(s.mins||0); }); }); }
 var streak=0, d=new Date(); d.setHours(12,0,0,0);
