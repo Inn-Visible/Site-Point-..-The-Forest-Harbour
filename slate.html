@@ -161,8 +161,8 @@ cv.addEventListener('pointerdown',function(e){
   if(tool==='move'){ drag={k:'pan',sx:e.clientX,sy:e.clientY,vx:view.x,vy:view.y}; return; }
    if(moving&&moving.img){ var mb=moving.b;
     var gm=14/view.z;
-    if(w[0]>mb[0]-gm&&w[0]<mb[2]+gm&&w[1]>mb[1]-gm&&w[1]<mb[3]+gm){ drag={k:'grp',dx:w[0],dy:w[1],moved:0}; return; }
-    stamp(); }
+       if(w[0]>mb[0]-gm&&w[0]<mb[2]+gm&&w[1]>mb[1]-gm&&w[1]<mb[3]+gm){ drag={k:'grp',dx:w[0],dy:w[1],moved:0}; return; }
+    stamp(); return; }
   if(tool==='lift'){ if(grabAt(w)){ drag={k:'grp',dx:w[0],dy:w[1],moved:0}; return; }
     sel={x0:w[0],y0:w[1],x1:w[0],y1:w[1]}; drag={k:'sel'}; return; }
   live={t:'s',c:pal()[ci],w:size,o:.9,pts:[w]}; drag={k:'draw'};
@@ -239,7 +239,6 @@ function stamp(){ if(!moving||!moving.img) return; var pg=S.pages[S.cur];
   var obj={t:'i',src:moving.img.toDataURL(),im:moving.img,p:[moving.x,moving.y],w:moving.w,h:moving.h};
   pg.push(obj); if(lastLift) lastLift.added=obj;
   moving=null; save(); render(); flash('set down'); }
-function hit(w){ var pg=S.pages[S.cur];
 function hit(w){ var pg=S.pages[S.cur];
   for(var i=pg.length-1;i>=0;i--){ var o=pg[i];
     if(o.t==='t'){ if(Math.abs(w[0]-o.p[0])<o.s.length*o.w*0.62&&Math.abs(w[1]-o.p[1])<o.w) return i; continue; }
