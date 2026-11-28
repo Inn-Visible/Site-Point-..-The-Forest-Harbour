@@ -123,6 +123,68 @@ function lockdoor(){
     </div>
   </section>
 
+
+<script>
+(function(){
+var NAMES={'e.math':'calc \u00b7 linear algebra','c.math':'calc \u00b7 differential eqs','e.phy':'electromagnetism','c.phy':'thermodynamics','e.core':'circuit analysis','c.core':'mass & energy balances','e.int':'electronics','c.int':'fluid mechanics','e.adv':'control theory','c.adv':'reaction engineering','e.spec':'power systems','c.spec':'electrochemistry','e.app':'embedded systems','c.app':'material processing','s.prog':'programming','s.num':'numerical methods','s.lab':'instrumentation & lab','s.exp':'shared experience'};
+function h6(m){ return Math.round((m||0)/6)/10; }
+function iso(x){ return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0'); }
+function mount(){
+if(document.getElementById('radWin')) return true;
+['benchWin','ksRadic','ksCrack'].forEach(function(id){ var e=document.getElementById(id); if(e) e.remove(); });
+var bn=document.getElementById('benchNav'); if(bn) bn.remove();
+var here=/eigen/.test(location.pathname)?'lib':(/axiom/.test(location.pathname)?'lab':'');
+if(!here) return true;
+var S=null; try{ S=JSON.parse(localStorage.getItem('hive_radicans')||'null'); }catch(e){}
+var tot={learn:0,teach:0,apply:0}, days={}, hands=[], feeds=[];
+if(S&&S.topics){ Object.keys(S.topics).forEach(function(k){ var t=S.topics[k];
+(t.sess||[]).forEach(function(s){ tot[s.m]=(tot[s.m]||0)+(s.mins||0); days[s.d]=(days[s.d]||0)+(s.mins||0); });
+if(t.st==='learning'||t.st==='teaching') hands.push(NAMES[k]||k);
+if(t.proj) feeds.push(NAMES[k]||k); }); }
+var proj=(S&&S.projects)?S.projects.length:0;
+if(S&&S.projects){ S.projects.forEach(function(p){ (p.log||[]).forEach(function(s){ tot.apply+=(s.mins||0); days[s.d]=(days[s.d]||0)+(s.mins||0); }); }); }
+var streak=0, d=new Date(); d.setHours(12,0,0,0);
+if(!days[iso(d)]) d.setDate(d.getDate()-1);
+while(days[iso(d)]&&streak<400){ streak++; d.setDate(d.getDate()-1); }
+var line= here==='lib'
+ ? ('this week \u00b7 learn '+h6(tot.learn)+'h \u00b7 teach '+h6(tot.teach)+'h \u00b7 in the hands: '+(hands.slice(0,2).join(' \u00b7 ')||'nothing yet')+' \u00b7 streak '+streak)
+ : ('this week \u00b7 apply '+h6(tot.apply)+'h \u00b7 '+proj+' project'+(proj===1?'':'s')+' on the bench \u00b7 feeding: '+(feeds.slice(0,2).join(' \u00b7 ')||'nothing yet')+' \u00b7 streak '+streak);
+var card=document.createElement('div'); card.id='radWin';
+card.style.cssText='border:1px solid var(--line);border-left:3px solid var(--green);background:rgba(14,20,27,.6);padding:10px 14px;margin:0 0 10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap';
+card.innerHTML='<span style="font-family:Georgia,serif;font-style:italic;font-size:12px;color:var(--ink)">'+(here==='lib'?'the radicans \u00b7 what the reading is rooting toward':'the radicans \u00b7 what the doing is studying')+'</span>'
++'<span style="font-size:9px;color:#5c6875;letter-spacing:.1em;flex:1;min-width:200px">'+line+'</span>'
++'<a href="radicans.html" style="border:1px solid var(--green);color:var(--green);font:10px ui-monospace,Consolas,monospace;letter-spacing:.1em;padding:5px 10px;text-decoration:none">open the radicans \u2197</a>';
+var host=null, all=document.querySelectorAll('div,section,article');
+for(var i=0;i<all.length;i++){ var c=all[i];
+if(/obsidian ledger specs/i.test((c.textContent||'').slice(0,400)) && c.querySelector('h1,h2,h3,h4,b,.hd')){ host=c; break; } }
+if(host) host.insertBefore(card, host.firstChild);
+else { var w=document.querySelector('.wrap')||document.body; var f=w.querySelector('.card'); if(f&&f.nextSibling) w.insertBefore(card,f.nextSibling); else w.appendChild(card); }
+if(here==='lab') pourLamp();
+return true;
+}
+function pourLamp(){
+if(document.getElementById('pourLamp')) return;
+var g=null, all=document.querySelectorAll('div,section');
+for(var i=0;i<all.length;i++){ if(/the ground \u00b7 what the house stands on/i.test((all[i].textContent||'').slice(0,200))){ g=all[i]; break; } }
+if(!g) return;
+var l=document.createElement('div'); l.id='pourLamp'; l.className='mini'; l.style.cssText+=';margin-top:6px;color:#5c6875';
+l.textContent='the rock holds \u00b7 counting poured tiles ..';
+if(g.firstChild) g.insertBefore(l, g.firstChild.nextSibling); else g.appendChild(l);
+function count(){
+if(!('caches' in window)){ l.textContent='the rock holds \u00b7 cache API asleep on this glass'; return; }
+caches.keys().then(function(ks){ var tot=0, done=0;
+if(!ks.length){ l.textContent='the rock holds \u00b7 0 poured tiles \u00b7 the cove still thirsts'; return; }
+ks.forEach(function(k){ caches.open(k).then(function(c){ c.keys().then(function(rs){ var n=0;
+rs.forEach(function(r){ if(/(\/tiles\/|tile\.openstreetmap|cartocdn|opentopomap|arcgis)/i.test(r.url)) n++; });
+tot+=n; if(++done===ks.length) l.textContent='the rock holds \u00b7 '+tot+' poured tile'+(tot===1?'':'s')+' \u00b7 safe across every refresh'; }); }); });
+});
+}
+count(); setInterval(count,15000);
+}
+if(!mount()){ var t=setInterval(function(){ if(mount()) clearInterval(t); },500); setTimeout(function(){ clearInterval(t); },10000); }
+})();
+</script>
+  
   <div class="screensaver">
     <svg class="tri a" width="70" height="50" viewBox="0 0 70 50" fill="none" stroke="#3f7fc1" stroke-width="2">
       <polygon points="5,25 35,5 35,45"/><polygon points="40,5 68,25 40,45"/></svg>
@@ -776,66 +838,7 @@ setTimeout(function(){
 })();
 </script>
 
-<script>
-(function(){
-var NAMES={'e.math':'calc \u00b7 linear algebra','c.math':'calc \u00b7 differential eqs','e.phy':'electromagnetism','c.phy':'thermodynamics','e.core':'circuit analysis','c.core':'mass & energy balances','e.int':'electronics','c.int':'fluid mechanics','e.adv':'control theory','c.adv':'reaction engineering','e.spec':'power systems','c.spec':'electrochemistry','e.app':'embedded systems','c.app':'material processing','s.prog':'programming','s.num':'numerical methods','s.lab':'instrumentation & lab','s.exp':'shared experience'};
-function h6(m){ return Math.round((m||0)/6)/10; }
-function iso(x){ return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0'); }
-function mount(){
-if(document.getElementById('radWin')) return true;
-['benchWin','ksRadic','ksCrack'].forEach(function(id){ var e=document.getElementById(id); if(e) e.remove(); });
-var bn=document.getElementById('benchNav'); if(bn) bn.remove();
-var here=/eigen/.test(location.pathname)?'lib':(/axiom/.test(location.pathname)?'lab':'');
-if(!here) return true;
-var S=null; try{ S=JSON.parse(localStorage.getItem('hive_radicans')||'null'); }catch(e){}
-var tot={learn:0,teach:0,apply:0}, days={}, hands=[], feeds=[];
-if(S&&S.topics){ Object.keys(S.topics).forEach(function(k){ var t=S.topics[k];
-(t.sess||[]).forEach(function(s){ tot[s.m]=(tot[s.m]||0)+(s.mins||0); days[s.d]=(days[s.d]||0)+(s.mins||0); });
-if(t.st==='learning'||t.st==='teaching') hands.push(NAMES[k]||k);
-if(t.proj) feeds.push(NAMES[k]||k); }); }
-var proj=(S&&S.projects)?S.projects.length:0;
-if(S&&S.projects){ S.projects.forEach(function(p){ (p.log||[]).forEach(function(s){ tot.apply+=(s.mins||0); days[s.d]=(days[s.d]||0)+(s.mins||0); }); }); }
-var streak=0, d=new Date(); d.setHours(12,0,0,0);
-if(!days[iso(d)]) d.setDate(d.getDate()-1);
-while(days[iso(d)]&&streak<400){ streak++; d.setDate(d.getDate()-1); }
-var line= here==='lib'
- ? ('this week \u00b7 learn '+h6(tot.learn)+'h \u00b7 teach '+h6(tot.teach)+'h \u00b7 in the hands: '+(hands.slice(0,2).join(' \u00b7 ')||'nothing yet')+' \u00b7 streak '+streak)
- : ('this week \u00b7 apply '+h6(tot.apply)+'h \u00b7 '+proj+' project'+(proj===1?'':'s')+' on the bench \u00b7 feeding: '+(feeds.slice(0,2).join(' \u00b7 ')||'nothing yet')+' \u00b7 streak '+streak);
-var card=document.createElement('div'); card.id='radWin';
-card.style.cssText='border:1px solid var(--line);border-left:3px solid var(--green);background:rgba(14,20,27,.6);padding:10px 14px;margin:0 0 10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap';
-card.innerHTML='<span style="font-family:Georgia,serif;font-style:italic;font-size:12px;color:var(--ink)">'+(here==='lib'?'the radicans \u00b7 what the reading is rooting toward':'the radicans \u00b7 what the doing is studying')+'</span>'
-+'<span style="font-size:9px;color:#5c6875;letter-spacing:.1em;flex:1;min-width:200px">'+line+'</span>'
-+'<a href="radicans.html" style="border:1px solid var(--green);color:var(--green);font:10px ui-monospace,Consolas,monospace;letter-spacing:.1em;padding:5px 10px;text-decoration:none">open the radicans \u2197</a>';
-var host=null, all=document.querySelectorAll('div,section,article');
-for(var i=0;i<all.length;i++){ var c=all[i];
-if(/obsidian ledger specs/i.test((c.textContent||'').slice(0,400)) && c.querySelector('h1,h2,h3,h4,b,.hd')){ host=c; break; } }
-if(host) host.insertBefore(card, host.firstChild);
-else { var w=document.querySelector('.wrap')||document.body; var f=w.querySelector('.card'); if(f&&f.nextSibling) w.insertBefore(card,f.nextSibling); else w.appendChild(card); }
-if(here==='lab') pourLamp();
-return true;
-}
-function pourLamp(){
-if(document.getElementById('pourLamp')) return;
-var g=null, all=document.querySelectorAll('div,section');
-for(var i=0;i<all.length;i++){ if(/the ground \u00b7 what the house stands on/i.test((all[i].textContent||'').slice(0,200))){ g=all[i]; break; } }
-if(!g) return;
-var l=document.createElement('div'); l.id='pourLamp'; l.className='mini'; l.style.cssText+=';margin-top:6px;color:#5c6875';
-l.textContent='the rock holds \u00b7 counting poured tiles ..';
-if(g.firstChild) g.insertBefore(l, g.firstChild.nextSibling); else g.appendChild(l);
-function count(){
-if(!('caches' in window)){ l.textContent='the rock holds \u00b7 cache API asleep on this glass'; return; }
-caches.keys().then(function(ks){ var tot=0, done=0;
-if(!ks.length){ l.textContent='the rock holds \u00b7 0 poured tiles \u00b7 the cove still thirsts'; return; }
-ks.forEach(function(k){ caches.open(k).then(function(c){ c.keys().then(function(rs){ var n=0;
-rs.forEach(function(r){ if(/(\/tiles\/|tile\.openstreetmap|cartocdn|opentopomap|arcgis)/i.test(r.url)) n++; });
-tot+=n; if(++done===ks.length) l.textContent='the rock holds \u00b7 '+tot+' poured tile'+(tot===1?'':'s')+' \u00b7 safe across every refresh'; }); }); });
-});
-}
-count(); setInterval(count,15000);
-}
-if(!mount()){ var t=setInterval(function(){ if(mount()) clearInterval(t); },500); setTimeout(function(){ clearInterval(t); },10000); }
-})();
-</script>
+
   
 </body>
 </html>
