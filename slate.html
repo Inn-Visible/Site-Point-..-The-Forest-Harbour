@@ -78,7 +78,15 @@
   <div><button id="send" class="on">send ✓</button> <button id="keep">keep drawing</button></div>
 </div>
 <script>
+/* ---- the witness \u00b7 names any fault, even a parse fault, out loud ---- */
+addEventListener('error',function(e){ var f=document.getElementById('flash');
+  if(f){ f.textContent='fault \u00b7 line '+(e.lineno||'?')+' \u00b7 '+(e.message||'unknown'); f.style.color='#c8452c'; }
+  document.title='slate \u00b7 faulted'; },true);
+document.title='slate \u00b7 witness awake';
+</script>
+<script>
 (function(){
+document.title='slate \u00b7 engine awake';
 var cv=document.getElementById('cv'), x=cv.getContext('2d'), D=devicePixelRatio||1;
 var PAL={dark:['#e8e4d8','#d9a83a','#7fb2e5','#e5735a','#78dcc8','#b07fd9','#d97fa8','#0a0d12'],
          light:['#1c2430','#8a6a1f','#2c5c8f','#a33c2a','#2a8a76','#6b4a8f','#a34a7a','#f2efe6']};
