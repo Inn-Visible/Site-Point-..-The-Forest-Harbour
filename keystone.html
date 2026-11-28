@@ -1151,69 +1151,66 @@ d.innerHTML='<a href="press.html" style="color:#e5735a;text-decoration:none">the
 f.appendChild(d); })();</script>
 
 <script>
-/* ---- THE REFRESHER \u00b7 offline confirmation \u00b7 one rock, one truth ---- */
+/* ---- THE REFRESHER \u00b7 offline confirmation \u00b7 quiet foundation ---- */
 (function(){
 var LIVE=['hive-core-v1','hive-kit-v1','hive-tiles-v1','hive-gis-tiles-v1'];
-  function askNames(){ try{ if(navigator.serviceWorker&&navigator.serviceWorker.controller) navigator.serviceWorker.controller.postMessage('hive-names'); }catch(e){} } if(navigator.serviceWorker&&navigator.serviceWorker.addEventListener) navigator.serviceWorker.addEventListener('message',function(ev){ if(ev.data&&ev.data.hiveNames){ LIVE=ev.data.hiveNames; recount(); } });
-var KNOWN=['index.html','core.html','eigen.html','axiom.html','keystone.html','baseline.html','regiment.html','crunch.html','gate.html','cover.html','resume.html','press.html','radicans.html'];
+var KNOWN=['index.html','core.html','eigen.html','axiom.html','keystone.html','baseline.html','regiment.html','crunch.html','gate.html','cover.html','resume.html','press.html','radicans.html','recall.html'];
+function askNames(){ try{ if(navigator.serviceWorker&&navigator.serviceWorker.controller) navigator.serviceWorker.controller.postMessage('hive-names'); }catch(e){} }
+if(navigator.serviceWorker&&navigator.serviceWorker.addEventListener) navigator.serviceWorker.addEventListener('message',function(ev){ if(ev.data&&ev.data.hiveNames){ LIVE=ev.data.hiveNames; recount(); } });
 var sec=document.createElement('section'); sec.id='refresherSec';
-sec.style.cssText='max-width:980px;margin:0 auto;border:1px solid #223041;background:linear-gradient(180deg,#101623,#0e141b);padding:18px 16px;font-family:ui-monospace,Consolas,monospace;color:#93a1b0;box-shadow:0 6px 24px rgba(0,0,0,.45)';
+sec.style.cssText='max-width:980px;margin:0 auto;border:1px solid #223041;background:#0e141b;padding:14px 16px;font-family:ui-monospace,Consolas,monospace;color:#93a1b0';
 sec.innerHTML=
- '<div style="text-align:center;font-family:Georgia,serif;font-style:italic;color:#93a1b0;font-size:14px">the refresher \u00b7 offline confirmation</div>'
-+'<div style="text-align:center;font-size:9px;color:#5c6875;letter-spacing:.25em;margin:4px 0 14px">THE HOUSE KEEPS ITSELF \u00b7 WIRE OR NO WIRE \u00b7 ONE ROCK, ONE TRUTH</div>'
-+'<div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">'
- +'<div style="flex:1;min-width:200px;border:1px solid #223041;padding:10px;text-align:center"><div style="font-size:9px;letter-spacing:.2em;color:#5c6875">CONNECTION</div><div id="rfWire" style="margin-top:4px;font-size:13px;color:#58a36a">checking \u2026</div></div>'
- +'<div style="flex:1;min-width:200px;border:1px solid #223041;padding:10px;text-align:center"><div style="font-size:9px;letter-spacing:.2em;color:#5c6875">KEEPER</div><div id="rfSw" style="margin-top:4px;font-size:13px;color:#d9a83a">asking \u2026</div></div>'
+ '<div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;border-bottom:1px solid #223041;padding-bottom:8px;margin-bottom:10px">'
++'<span style="font-family:Georgia,serif;font-style:italic;font-size:13px;color:#93a1b0">the refresher \u00b7 offline confirmation</span>'
++'<span style="font-size:9px;color:#5c6875"><span id="rfWire">wire \u2026</span> \u00b7 <span id="rfSw">keeper \u2026</span></span></div>'
++'<div style="font-size:10px;line-height:1.9;color:#93a1b0">'
+ +'<div>the rock \u00b7 <span id="rfOdo">counting \u2026</span></div>'
+ +'<div id="rfChips" style="display:flex;gap:4px;flex-wrap:wrap;margin:4px 0 2px"></div>'
+ +'<div id="rfExtra" style="display:flex;gap:4px;flex-wrap:wrap"></div>'
 +'</div>'
-+'<div style="margin-top:14px;border:1px dashed #223041;padding:12px">'
- +'<div style="text-align:center;font-size:9px;letter-spacing:.2em;color:#5c6875;margin-bottom:8px">ROOMS SEATED IN THE ROCK</div>'
- +'<div id="rfChips" style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center"></div>'
- +'<div id="rfExtra" style="margin-top:8px;display:flex;gap:5px;flex-wrap:wrap;justify-content:center"></div>'
-+'</div>'
-+'<div id="rfOdo" style="margin-top:12px;text-align:center;font-size:11px;letter-spacing:.12em;color:#d9a83a">counting the rock \u2026</div>'
-+'<div style="margin-top:14px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap">'
- +'<button id="rfSeed" style="background:none;border:1px solid #d9a83a;color:#d9a83a;font:10px ui-monospace,Consolas,monospace;letter-spacing:.12em;padding:8px 16px;cursor:pointer">refresh the rock</button>'
- +'<button id="rfSweep" style="background:none;border:1px solid #3f7fc1;color:#3f7fc1;font:10px ui-monospace,Consolas,monospace;letter-spacing:.12em;padding:8px 16px;cursor:pointer">sweep stray shelves</button>'
- +'<button id="rfClear" style="background:none;border:1px solid #c8452c;color:#c8452c;font:10px ui-monospace,Consolas,monospace;letter-spacing:.12em;padding:8px 16px;cursor:pointer">clear the rock</button>'
- +'<button id="rfCut" style="background:none;border:1px solid #58a36a;color:#58a36a;font:10px ui-monospace,Consolas,monospace;letter-spacing:.12em;padding:8px 16px;cursor:pointer">cut the stone \u2193</button>'
- +'<button id="rfPour" style="background:none;border:1px solid #7fb2d9;color:#7fb2d9;font:10px ui-monospace,Consolas,monospace;letter-spacing:.12em;padding:8px 16px;cursor:pointer">pour the stone \u2191</button>'
++'<div style="margin-top:10px;display:flex;gap:6px;flex-wrap:wrap">'
+ +'<button id="rfSeed" style="background:none;border:1px solid #223041;color:#93a1b0;font:10px ui-monospace,Consolas,monospace;letter-spacing:.1em;padding:6px 12px;cursor:pointer">refresh the rock</button>'
+ +'<button id="rfSweep" style="background:none;border:1px solid #223041;color:#93a1b0;font:10px ui-monospace,Consolas,monospace;letter-spacing:.1em;padding:6px 12px;cursor:pointer">sweep stray shelves</button>'
+ +'<button id="rfCut" style="background:none;border:1px solid #223041;color:#93a1b0;font:10px ui-monospace,Consolas,monospace;letter-spacing:.1em;padding:6px 12px;cursor:pointer">cut the stone \u2193</button>'
+ +'<button id="rfPour" style="background:none;border:1px solid #223041;color:#93a1b0;font:10px ui-monospace,Consolas,monospace;letter-spacing:.1em;padding:6px 12px;cursor:pointer">pour the stone \u2191</button>'
+ +'<button id="rfClear" style="background:none;border:1px solid #c8452c;color:#c8452c;font:10px ui-monospace,Consolas,monospace;letter-spacing:.1em;padding:6px 12px;cursor:pointer">clear the rock</button>'
  +'<input id="rfStone" type="file" accept=".json,application/json" style="display:none">'
 +'</div>'
-+'<div style="margin-top:14px;border:1px dashed #223041;padding:12px">'
-+'<div style="text-align:center;font-size:9px;letter-spacing:.2em;color:#5c6875;margin-bottom:8px">THE DEED \u00b7 WHAT THIS GLASS CARRIES</div>'
-+'<div id="rfDeed" style="font-size:10px;line-height:1.9;color:#93a1b0"></div>'
-+'<div id="rfQuota" style="margin-top:8px"></div>'
-+'<div id="rfLine" style="margin-top:8px;font-size:9px;color:#5c6875;letter-spacing:.12em;text-align:center"></div></div>';
++'<div style="margin-top:8px;font-size:9px;color:#5c6875;line-height:1.7">a deploy re-pours when sw.js changes bytes \u00b7 missing tiles answer with hand-drawn coastlines \u00b7 the books (regiment, notes, desks, roots) live in localStorage and survive every cache clear</div>'
++'<details style="margin-top:10px"><summary style="font-size:9px;letter-spacing:.15em;color:#5c6875;cursor:pointer">the deed \u00b7 what this glass carries</summary>'
+ +'<div id="rfDeed" style="font-size:10px;line-height:1.9;color:#93a1b0;margin-top:8px"></div>'
+ +'<div id="rfQuota" style="margin-top:8px"></div>'
+ +'<div id="rfLine" style="margin-top:8px;font-size:9px;color:#5c6875"></div></details>';
 function lamp(id,txt,col){ var e=document.getElementById(id); if(e){ e.textContent=txt; e.style.color=col; } }
-function paintWire(){ lamp('rfWire', navigator.onLine?'the wire is live':'no wire \u00b7 the house holds', navigator.onLine?'#58a36a':'#d9a83a'); }
+function paintWire(){ lamp('rfWire', navigator.onLine?'wire live':'no wire \u00b7 house holds', navigator.onLine?'#58a36a':'#d9a83a'); }
 function paintSw(){
- if(!('serviceWorker' in navigator)){ lamp('rfSw','no keeper on this glass','#c8452c'); return; }
+ if(!('serviceWorker' in navigator)){ lamp('rfSw','no keeper','#c8452c'); return; }
  navigator.serviceWorker.getRegistration().then(function(reg){
-  if(!reg) lamp('rfSw','no keeper awake \u00b7 load once online','#c8452c');
-  else lamp('rfSw','sw.js \u00b7 '+(reg.active?'activated':(reg.waiting?'waiting to take over':(reg.installing?'installing':'idle'))), reg.active?'#58a36a':'#d9a83a');
+  if(!reg) lamp('rfSw','keeper asleep','#c8452c');
+  else lamp('rfSw','keeper '+(reg.active?'active':(reg.waiting?'waiting':(reg.installing?'installing':'idle'))), reg.active?'#58a36a':'#d9a83a');
  });
 }
 function chip(name,ok,dim){
  var s=document.createElement('span');
- s.style.cssText='font:9px ui-monospace,Consolas,monospace;letter-spacing:.08em;padding:3px 8px;border:1px solid '+(ok?(dim?'#3a4a5c':'#58a36a'):'#c8452c')+';color:'+(ok?(dim?'#93a1b0':'#58a36a'):'#c8452c');
- s.textContent=(ok?'\u2713 ':'\u2715 ')+name;
+ s.style.cssText='font:8px ui-monospace,Consolas,monospace;letter-spacing:.06em;padding:2px 6px;border:1px solid '+(ok?(dim?'#223041':'#2f4a38'):'#4a2f2c')+';color:'+(ok?(dim?'#5c6875':'#58a36a'):'#c8452c');
+ s.textContent=(ok?'':'\u2715 ')+name;
  return s;
 }
 function recount(){
  paintWire(); paintSw();
  var chips=document.getElementById('rfChips'), ex=document.getElementById('rfExtra'), odo=document.getElementById('rfOdo');
  if(!chips) return;
- if(!('caches' in window)){ odo.textContent='cache API asleep on this glass'; return; }
+ if(!('caches' in window)){ if(odo) odo.textContent='cache API asleep'; return; }
  caches.keys().then(function(ks){
   var held={}, extras={}, tiles=0, done=0;
   function finish(){
    chips.innerHTML=''; KNOWN.forEach(function(p){ chips.appendChild(chip(p.replace('.html',''),!!held[p],false)); });
    ex.innerHTML=''; var names=Object.keys(extras).sort(), xn=0;
-   names.forEach(function(n){ if(xn>=14) return; xn++; ex.appendChild(chip(n,true,true)); });
-   if(names.length>14){ var m=document.createElement('span'); m.style.cssText='font:9px ui-monospace,Consolas,monospace;color:#5c6875;align-self:center'; m.textContent='\u00b7 +'+(names.length-14)+' more'; ex.appendChild(m); }
-   odo.textContent='the rock holds \u00b7 '+tiles+' poured tile'+(tiles===1?'':'s')+' \u00b7 '+Object.keys(held).length+' of '+KNOWN.length+' rooms seated \u00b7 '+ks.length+' shelf'+(ks.length===1?'':'s');
+   names.forEach(function(n){ if(xn>=10) return; xn++; ex.appendChild(chip(n,true,true)); });
+   if(names.length>10){ var m=document.createElement('span'); m.style.cssText='font:8px ui-monospace,Consolas,monospace;color:#5c6875;align-self:center'; m.textContent='+'+(names.length-10); ex.appendChild(m); }
+   odo.textContent=tiles+' poured tiles \u00b7 '+Object.keys(held).length+'/'+KNOWN.length+' rooms \u00b7 '+ks.length+' shelves';
   }
-  if(!ks.length){ chips.innerHTML=''; ex.innerHTML=''; odo.textContent='the rock is empty \u00b7 open any room once online to pour'; return; }
+  if(!ks.length){ chips.innerHTML=''; ex.innerHTML=''; odo.textContent='empty \u00b7 open any room once online to pour'; return; }
   ks.forEach(function(k){ caches.open(k).then(function(c){ c.keys().then(function(rs){
    rs.forEach(function(r){ var u=r.url||'';
     if(/(\/tiles\/|tile\.openstreetmap|cartocdn|opentopomap|arcgis)/i.test(u)){ tiles++; return; }
@@ -1225,53 +1222,6 @@ function recount(){
   }); }); });
  });
 }
-function mount(){ var h=document.getElementById('ksP-refresher'); if(!h) return setTimeout(mount,400); if(sec.parentNode) return; h.appendChild(sec); wire(); recount(); askNames(); }
-function wire(){
- addEventListener('online',paintWire); addEventListener('offline',paintWire);
- document.getElementById('rfSeed').onclick=function(){ var b=this, o=b.textContent;
-  if(!navigator.onLine){ b.textContent='the wire is dead'; setTimeout(function(){ b.textContent=o; },1600); return; }
-  if(!(navigator.serviceWorker&&navigator.serviceWorker.controller)){ b.textContent='keeper not holding this tab \u00b7 reload once'; setTimeout(function(){ b.textContent=o; },2200); return; }
-  b.textContent='seeding \u2026'; navigator.serviceWorker.controller.postMessage('hive-seed');
-   var done=function(ev){ if(ev.data&&ev.data.hiveSeeded!=null){ navigator.serviceWorker.removeEventListener('message',done);
-    b.textContent=ev.data.hiveSeeded>0?('seeded \u00b7 '+ev.data.hiveSeeded+'/'+ev.data.of):('the wire lied \u00b7 0 poured');
-    setTimeout(function(){ b.textContent=o; recount(); },1600); } };  navigator.serviceWorker.addEventListener('message',done);
-  setTimeout(function(){ navigator.serviceWorker.removeEventListener('message',done); if(b.textContent==='seeding \u2026') b.textContent=o; recount(); },9000);
- };
- document.getElementById('rfSweep').onclick=function(){ var b=this, o=b.textContent;
-  caches.keys().then(function(ks){ var stray=ks.filter(function(k){ return LIVE.indexOf(k)<0; });
-   if(!stray.length){ b.textContent='no stray shelves'; setTimeout(function(){ b.textContent=o; },1600); return; }
-   if(!confirm('sweep '+stray.length+' stray shelf'+(stray.length===1?'':'s')+'? ('+stray.join(', ')+') \u00b7 the live rock stays untouched.')) return;
-   Promise.all(stray.map(function(k){ return caches.delete(k); })).then(function(){ recount(); });
-  });
- };
- document.getElementById('rfClear').onclick=function(){
-  if(!confirm('clear the rock? every seated page AND every poured tile dies \u00b7 the house needs the wire to rebuild \u00b7 your books (regiment, notes, desks, budgets, roots) live in another cabinet and survive this untouched.')) return;
-  Promise.all(LIVE.map(function(k){ return caches.delete(k).catch(function(){}); })).then(function(){ recount(); });
- };
- document.getElementById('rfCut').onclick=function(){ var b=this, o=b.textContent;
-  var data={}; for(var i=0;i<localStorage.length;i++){ var k=localStorage.key(i); data[k]=localStorage.getItem(k); }
-  var stone={house:'inn.visible', t:new Date().toISOString(), glass:location.host, keys:Object.keys(data).length, data:data};
-  var a=document.createElement('a');
-  a.href=URL.createObjectURL(new Blob([JSON.stringify(stone)],{type:'application/json'}));
-  a.download='innvisible-stone-'+new Date().toISOString().slice(0,10)+'.json';
-  document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },400);
-     var lastCut=localStorage.getItem('hive_stone_cut')||'', stoneDay=String(s.t||'').slice(0,10);    if(lastCut&&stoneDay&&stoneDay<lastCut){ if(!confirm('this stone ('+stoneDay+') is OLDER than this glass\u2019s last cut ('+lastCut+') \u00b7 pouring may overwrite newer work \u00b7 continue?')){ inp.value=''; return; } }    if(!confirm('pour '+ks.length+' keys from the stone cut '+stoneDay+'? matching keys on this glass are overwritten \u00b7 the rest stay.')){ inp.value=''; return; } setTimeout(function(){ b.textContent=o; },2000); };
- document.getElementById('rfPour').onclick=function(){ document.getElementById('rfStone').click(); };
- document.getElementById('rfStone').onchange=function(){ var f=this.files&&this.files[0], inp=this; if(!f) return;
-  var r=new FileReader();
-  r.onload=function(){ var s=null; try{ s=JSON.parse(r.result); }catch(e){ s=null; }
-   if(!s||!s.data){ alert('not a house stone'); inp.value=''; return; }
-   var ks=Object.keys(s.data);
-      var lastCut=localStorage.getItem('hive_stone_cut')||'', stoneDay=String(s.t||'').slice(0,10);    if(lastCut&&stoneDay&&stoneDay<lastCut){ if(!confirm('this stone ('+stoneDay+') is OLDER than this glass\u2019s last cut ('+lastCut+') \u00b7 pouring may overwrite newer work \u00b7 continue?')){ inp.value=''; return; } }    if(!confirm('pour '+ks.length+' keys from the stone cut '+stoneDay+'? matching keys on this glass are overwritten \u00b7 the rest stay.')){ inp.value=''; return; }
-   ks.forEach(function(k){ try{ localStorage.setItem(k, s.data[k]); }catch(e){} });
-   inp.value=''; localStorage.setItem('hive_stone_pour', new Date().toISOString().slice(0,10)); alert('poured \u00b7 reload the house to wear it'); };
-  r.readAsText(f); };
-
-
-  
- document.addEventListener('click',function(e){ var t=e.target&&e.target.closest?e.target.closest('#ksTabs button'):null; if(t&&t.getAttribute('data-t')==='refresher') setTimeout(recount,60); });
- addEventListener('hashchange',function(){ if(location.hash.replace('#','')==='refresher') setTimeout(recount,60); });
-}
 function paintDeed(){
  var d=document.getElementById('rfDeed'); if(!d) return;
  var rows=[], total=0;
@@ -1281,11 +1231,59 @@ function paintDeed(){
  d.innerHTML=rows.slice(0,14).map(function(r){ return '<div style="display:flex;justify-content:space-between;gap:10px"><span>'+r.k+'</span><span style="color:#5c6875">'+r.kb+'kb</span></div>'; }).join('')
   +(rows.length>14?('<div style="color:#5c6875">\u00b7 '+(rows.length-14)+' more keys</div>'):'');
  var q=document.getElementById('rfQuota'), pct=Math.min(100,Math.round(total/5120*100));
- q.innerHTML='<div style="height:6px;border:1px solid #223041"><div style="height:100%;width:'+pct+'%;background:'+(pct>80?'#c8452c':(pct>50?'#d9a83a':'#58a36a'))+'"></div></div>'
-  +'<div style="margin-top:4px;text-align:center;color:#5c6875">'+total+'kb of ~5120kb quota \u00b7 '+pct+'%</div>';
+ q.innerHTML='<div style="height:4px;border:1px solid #223041"><div style="height:100%;width:'+pct+'%;background:'+(pct>80?'#c8452c':(pct>50?'#d9a83a':'#58a36a'))+'"></div></div>'
+  +'<div style="margin-top:4px;color:#5c6875">'+total+'kb of ~5120kb \u00b7 '+pct+'%</div>';
  document.getElementById('rfLine').textContent='stone lineage \u00b7 last cut '+(localStorage.getItem('hive_stone_cut')||'never')+' \u00b7 last pour '+(localStorage.getItem('hive_stone_pour')||'never');
 }
-mount(); setInterval(paintDeed,6000);
+function mount(){ var h=document.getElementById('ksP-refresher'); if(!h) return setTimeout(mount,400); if(sec.parentNode) return; h.appendChild(sec); wire(); recount(); paintDeed(); askNames(); setInterval(paintDeed,6000); }
+function wire(){
+ addEventListener('online',paintWire); addEventListener('offline',paintWire);
+ document.getElementById('rfSeed').onclick=function(){ var b=this, o=b.textContent;
+  if(!navigator.onLine){ b.textContent='wire dead'; setTimeout(function(){ b.textContent=o; },1600); return; }
+  if(!(navigator.serviceWorker&&navigator.serviceWorker.controller)){ b.textContent='reload once'; setTimeout(function(){ b.textContent=o; },2200); return; }
+  b.textContent='seeding \u2026'; navigator.serviceWorker.controller.postMessage('hive-seed');
+  var done=function(ev){ if(ev.data&&ev.data.hiveSeeded!=null){ navigator.serviceWorker.removeEventListener('message',done);
+   b.textContent=ev.data.hiveSeeded>0?('seeded '+ev.data.hiveSeeded+'/'+ev.data.of):('wire lied \u00b7 0');
+   setTimeout(function(){ b.textContent=o; recount(); },1600); } };
+  navigator.serviceWorker.addEventListener('message',done);
+  setTimeout(function(){ navigator.serviceWorker.removeEventListener('message',done); if(b.textContent==='seeding \u2026') b.textContent=o; recount(); },9000);
+ };
+ document.getElementById('rfSweep').onclick=function(){ var b=this, o=b.textContent;
+  caches.keys().then(function(ks){ var stray=ks.filter(function(k){ return LIVE.indexOf(k)<0; });
+   if(!stray.length){ b.textContent='none stray'; setTimeout(function(){ b.textContent=o; },1600); return; }
+   if(!confirm('sweep '+stray.length+' stray shelf'+(stray.length===1?'':'s')+'? ('+stray.join(', ')+') \u00b7 the live rock stays untouched.')) return;
+   Promise.all(stray.map(function(k){ return caches.delete(k); })).then(function(){ recount(); });
+  });
+ };
+ document.getElementById('rfCut').onclick=function(){ var b=this, o=b.textContent;
+  var data={}; for(var i=0;i<localStorage.length;i++){ var k=localStorage.key(i); data[k]=localStorage.getItem(k); }
+  var stone={house:'inn.visible', t:new Date().toISOString(), glass:location.host, keys:Object.keys(data).length, data:data};
+  var a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(stone)],{type:'application/json'}));
+  a.download='innvisible-stone-'+new Date().toISOString().slice(0,10)+'.json';
+  document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },400);
+  localStorage.setItem('hive_stone_cut', new Date().toISOString().slice(0,10));
+  b.textContent='cut \u00b7 '+stone.keys+' keys'; setTimeout(function(){ b.textContent=o; paintDeed(); },2000); };
+ document.getElementById('rfPour').onclick=function(){ document.getElementById('rfStone').click(); };
+ document.getElementById('rfStone').onchange=function(){ var f=this.files&&this.files[0], inp=this; if(!f) return;
+  var r=new FileReader();
+  r.onload=function(){ var s=null; try{ s=JSON.parse(r.result); }catch(e){ s=null; }
+   if(!s||!s.data){ alert('not a house stone'); inp.value=''; return; }
+   var ks=Object.keys(s.data), lastCut=localStorage.getItem('hive_stone_cut')||'', stoneDay=String(s.t||'').slice(0,10);
+   if(lastCut&&stoneDay&&stoneDay<lastCut){ if(!confirm('this stone ('+stoneDay+') is OLDER than this glass\u2019s last cut ('+lastCut+') \u00b7 pouring may overwrite newer work \u00b7 continue?')){ inp.value=''; return; } }
+   if(!confirm('pour '+ks.length+' keys from the stone cut '+stoneDay+'? matching keys on this glass are overwritten \u00b7 the rest stay.')){ inp.value=''; return; }
+   ks.forEach(function(k){ try{ localStorage.setItem(k, s.data[k]); }catch(e){} });
+   inp.value=''; localStorage.setItem('hive_stone_pour', new Date().toISOString().slice(0,10));
+   alert('poured \u00b7 reload the house to wear it'); };
+  r.readAsText(f); };
+ document.getElementById('rfClear').onclick=function(){
+  if(!confirm('clear the rock? every seated page AND every poured tile dies \u00b7 the house needs the wire to rebuild \u00b7 your books live in localStorage and survive this untouched.')) return;
+  Promise.all(LIVE.map(function(k){ return caches.delete(k).catch(function(){}); })).then(function(){ recount(); });
+ };
+ document.addEventListener('click',function(e){ var t=e.target&&e.target.closest?e.target.closest('#ksTabs button'):null; if(t&&t.getAttribute('data-t')==='refresher') setTimeout(function(){ recount(); paintDeed(); },60); });
+ addEventListener('hashchange',function(){ if(location.hash.replace('#','')==='refresher') setTimeout(function(){ recount(); paintDeed(); },60); });
+}
+mount();
 })();
 </script>
   
