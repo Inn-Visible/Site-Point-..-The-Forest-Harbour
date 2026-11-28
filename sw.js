@@ -204,8 +204,9 @@ function gisSea(){
 self.addEventListener('message',function(ev){
   if(ev.data==='hive-seed'){
     var all=PAGES.concat(['./kit.html','./parlor.html','./donations.html','./board.html']);
-    caches.open(CORE).then(function(c){
-      return Promise.all(all.map(function(u){ return c.add(u).catch(function(){ return null; }); }));
-    }).then(function(){ try{ ev.source.postMessage('hive-seeded'); }catch(e){} });
+       caches.open(CORE).then(function(c){
+      return Promise.all(all.map(function(u){ return c.add(u).then(function(){ return 1; }).catch(function(){ return 0; }); }));
+    }).then(function(ns){ var n=0; for(var i=0;i<ns.length;i++) n+=ns[i];
+      try{ ev.source.postMessage({hiveSeeded:n, of:ns.length}); }catch(e){} });
   }
 });
