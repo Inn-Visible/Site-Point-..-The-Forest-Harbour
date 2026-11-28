@@ -392,106 +392,6 @@ if('serviceWorker' in navigator){
 }
 </script>
 
-<script>
-/* ---- THE ROCK-LEDGER · what the house holds when the wire dies ---- */
-(function(){
-  var sec=document.createElement('section');
-  sec.style.cssText='max-width:980px;margin:30px auto;border:1px solid #223041;background:#0e141b;padding:16px;font-family:ui-monospace,Consolas,monospace;color:#93a1b0';
-  sec.innerHTML='<div style="text-align:center;font-family:Georgia,serif;font-style:italic;color:#93a1b0;font-size:13px;margin-bottom:4px">the rock-ledger · offline sanctity</div>'
-   +'<div style="text-align:center;font-size:9px;color:#5c6875;letter-spacing:.2em;margin-bottom:12px">THE HOUSE KEEPS ITSELF · WIRE OR NO WIRE</div>'
-   
-   +'<div id="rlStatus" style="text-align:center;padding:14px;border:1px solid #223041;margin-bottom:14px">'
-   +'<div style="font-size:10px;letter-spacing:.15em;color:#5c6875">CONNECTION</div>'
-   +'<div id="rlConn" style="font-size:14px;color:#d9a83a;margin-top:4px">checking…</div></div>'
-   
-   +'<div id="rlCache" style="border:1px dashed #223041;padding:12px;margin-bottom:14px">'
-   +'<div style="font-size:9px;letter-spacing:.2em;color:#5c6875;margin-bottom:8px;text-align:center">CACHED PAGES</div>'
-   +'<div id="rlList" style="font-size:10px;line-height:1.9;color:#93a1b0"></div></div>'
-   
-   +'<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">'
-   +'<button id="rlRefresh" style="background:none;border:1px solid #d9a83a;color:#d9a83a;font:10px ui-monospace;padding:8px 14px;cursor:pointer">refresh cache</button>'
-   +'<button id="rlClear" style="background:none;border:1px solid #c8452c;color:#c8452c;font:10px ui-monospace;padding:8px 14px;cursor:pointer">clear cache</button></div>'
-   
-   +'<div style="margin-top:14px;font-size:9px;color:#5c6875;letter-spacing:.12em;text-align:center;line-height:1.8">'
-   +'the house caches itself on first visit · open any page once online, and it works forever after<br>'
-   +'the rock-ledger lives in keystone · the house keeps its own books, even when the wire dies</div>';
-   
-  var foot=document.querySelector('footer');
-  if(foot&&foot.parentNode) foot.parentNode.insertBefore(sec,foot);
-  else document.body.appendChild(sec);
-  
-  function paintConn(){
-    var el=document.getElementById('rlConn');
-    if(!el) return;
-    if(navigator.onLine){
-      el.textContent='the wire is live';
-      el.style.color='#58a36a';
-    } else {
-      el.textContent='no wire · the house holds';
-      el.style.color='#d9a83a';
-    }
-  }
-  
-  function paintCache(){
-    var list=document.getElementById('rlList');
-    if(!list||!('caches' in window)) return;
-    caches.open('hive-v3').then(function(c){
-      return c.keys();
-    }).then(function(reqs){
-      if(!reqs.length){
-        list.innerHTML='<div style="text-align:center;color:#5c6875">no cache yet · visit pages online to seed the rock</div>';
-        return;
-      }
-      var lines=reqs.map(function(r){
-        var url=r.url.split('/').pop()||'core';
-        return '<div style="padding:3px 0">· '+url+'</div>';
-      });
-      list.innerHTML='<div style="text-align:center;color:#5c6875;margin-bottom:6px">'+reqs.length+' pages held</div>'+lines.join('');
-    }).catch(function(){
-      list.innerHTML='<div style="text-align:center;color:#5c6875">cache read refused</div>';
-    });
-  }
-  
-  document.getElementById('rlRefresh').onclick=function(){
-    if(!navigator.onLine){
-      alert('the wire is dead · connect to refresh the cache');
-      return;
-    }
-    var btn=this;
-    btn.textContent='refreshing…';
-    btn.disabled=true;
-    caches.delete('hive-v3').then(function(){
-      return caches.open('hive-v3');
-    }).then(function(c){
-      return c.addAll([
-        './','./core.html','./index.html',
-        './axiom.html','./eigen.html','./baseline.html','./keystone.html',
-        './sig.js','./grid3d.html','./wheel.html','./ferry.html'
-      ]);
-    }).then(function(){
-      btn.textContent='refreshed ✓';
-      setTimeout(function(){ btn.textContent='refresh cache'; btn.disabled=false; },2000);
-      paintCache();
-    }).catch(function(){
-      btn.textContent='refresh refused';
-      setTimeout(function(){ btn.textContent='refresh cache'; btn.disabled=false; },2000);
-    });
-  };
-  
-  document.getElementById('rlClear').onclick=function(){
-    if(!confirm('clear the entire cache? the house will need the wire to reload.')) return;
-    caches.delete('hive-v3').then(function(){
-      paintCache();
-    });
-  };
-  
-  addEventListener('online',paintConn);
-  addEventListener('offline',paintConn);
-  paintConn();
-  paintCache();
-  setInterval(paintCache,10000);
-})();
-</script>
   
 <!-- ======================================================= -->
 <!-- KEYSTONE: The Hotdog Protocol (Resilient Ledger Logic)  -->
@@ -1019,9 +919,8 @@ if('serviceWorker' in navigator){
 /* ---- the keystone router · four doors, one desk ---- */
 (function(){
   function byText(sel,needle){ var els=document.querySelectorAll(sel); for(var i=0;i<els.length;i++){ if((els[i].textContent||'').indexOf(needle)>-1) return els[i]; } return null; }
-  var TABS=['desk','books','rotas','purse'];
-  var LABEL={desk:'the desk \u00b7 slots & scope',books:'the books \u00b7 chain & works',rotas:'the rotas \u00b7 who holds',purse:'the purse \u00b7 budget '};
-  function start(){
+    var TABS=['desk','books','rotas','purse','refresher'];
+  var LABEL={desk:'the desk \u00b7 slots & scope',books:'the books \u00b7 chain & works',rotas:'the rotas \u00b7 who holds',purse:'the purse \u00b7 budget ',refresher:'the refresher \u00b7 offline confirmation'};  function start(){
     if(document.getElementById('ksTabs')) return;
     var ks=document.querySelector('section.ks');
     var runway=byText('section','the runway \u00b7');
@@ -1252,53 +1151,98 @@ d.innerHTML='<a href="press.html" style="color:#e5735a;text-decoration:none">the
 f.appendChild(d); })();</script>
 
 <script>
+/* ---- THE REFRESHER \u00b7 offline confirmation \u00b7 one rock, one truth ---- */
 (function(){
-/* ==== the rock census \u00b7 offline confirmation, mounted in the ledger pillar ==== */
+var LIVE=['hive-core-v1','hive-kit-v1','hive-tiles-v1','hive-gis-tiles-v1'];
 var KNOWN=['index.html','core.html','eigen.html','axiom.html','keystone.html','baseline.html','regiment.html','crunch.html','gate.html','cover.html','resume.html','press.html','radicans.html'];
-function chip(name,ok){
-var s=document.createElement('span');
-s.style.cssText='font:9px ui-monospace,Consolas,monospace;letter-spacing:.08em;padding:3px 8px;border:1px solid '+(ok?'var(--green)':'var(--red)')+';color:'+(ok?'var(--green)':'var(--red)');
-s.textContent=(ok?'\u2713 ':'\u2715 ')+name.replace('.html','');
-return s;
+var sec=document.createElement('section'); sec.id='refresherSec';
+sec.style.cssText='max-width:980px;margin:0 auto;border:1px solid #223041;background:linear-gradient(180deg,#101623,#0e141b);padding:18px 16px;font-family:ui-monospace,Consolas,monospace;color:#93a1b0;box-shadow:0 6px 24px rgba(0,0,0,.45)';
+sec.innerHTML=
+ '<div style="text-align:center;font-family:Georgia,serif;font-style:italic;color:#93a1b0;font-size:14px">the refresher \u00b7 offline confirmation</div>'
++'<div style="text-align:center;font-size:9px;color:#5c6875;letter-spacing:.25em;margin:4px 0 14px">THE HOUSE KEEPS ITSELF \u00b7 WIRE OR NO WIRE \u00b7 ONE ROCK, ONE TRUTH</div>'
++'<div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">'
+ +'<div style="flex:1;min-width:200px;border:1px solid #223041;padding:10px;text-align:center"><div style="font-size:9px;letter-spacing:.2em;color:#5c6875">CONNECTION</div><div id="rfWire" style="margin-top:4px;font-size:13px;color:#58a36a">checking \u2026</div></div>'
+ +'<div style="flex:1;min-width:200px;border:1px solid #223041;padding:10px;text-align:center"><div style="font-size:9px;letter-spacing:.2em;color:#5c6875">KEEPER</div><div id="rfSw" style="margin-top:4px;font-size:13px;color:#d9a83a">asking \u2026</div></div>'
++'</div>'
++'<div style="margin-top:14px;border:1px dashed #223041;padding:12px">'
+ +'<div style="text-align:center;font-size:9px;letter-spacing:.2em;color:#5c6875;margin-bottom:8px">ROOMS SEATED IN THE ROCK</div>'
+ +'<div id="rfChips" style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center"></div>'
+ +'<div id="rfExtra" style="margin-top:8px;display:flex;gap:5px;flex-wrap:wrap;justify-content:center"></div>'
++'</div>'
++'<div id="rfOdo" style="margin-top:12px;text-align:center;font-size:11px;letter-spacing:.12em;color:#d9a83a">counting the rock \u2026</div>'
++'<div style="margin-top:14px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap">'
+ +'<button id="rfSeed" style="background:none;border:1px solid #d9a83a;color:#d9a83a;font:10px ui-monospace,Consolas,monospace;letter-spacing:.12em;padding:8px 16px;cursor:pointer">refresh the rock</button>'
+ +'<button id="rfSweep" style="background:none;border:1px solid #3f7fc1;color:#3f7fc1;font:10px ui-monospace,Consolas,monospace;letter-spacing:.12em;padding:8px 16px;cursor:pointer">sweep stray shelves</button>'
+ +'<button id="rfClear" style="background:none;border:1px solid #c8452c;color:#c8452c;font:10px ui-monospace,Consolas,monospace;letter-spacing:.12em;padding:8px 16px;cursor:pointer">clear the rock</button>'
++'</div>'
++'<div style="margin-top:14px;text-align:center;font-family:Georgia,serif;font-style:italic;font-size:11px;color:#5c6875;line-height:1.9">the house keeps its own books, even when the wire dies \u00b7 a deploy re-pours when sw.js changes bytes \u00b7 missing tiles answer with hand-drawn coastlines, never void</div>';
+function lamp(id,txt,col){ var e=document.getElementById(id); if(e){ e.textContent=txt; e.style.color=col; } }
+function paintWire(){ lamp('rfWire', navigator.onLine?'the wire is live':'no wire \u00b7 the house holds', navigator.onLine?'#58a36a':'#d9a83a'); }
+function paintSw(){
+ if(!('serviceWorker' in navigator)){ lamp('rfSw','no keeper on this glass','#c8452c'); return; }
+ navigator.serviceWorker.getRegistration().then(function(reg){
+  if(!reg) lamp('rfSw','no keeper awake \u00b7 load once online','#c8452c');
+  else lamp('rfSw','sw.js \u00b7 '+(reg.active?'activated':(reg.waiting?'waiting to take over':(reg.installing?'installing':'idle'))), reg.active?'#58a36a':'#d9a83a');
+ });
 }
-function count(){
-var sw=document.getElementById('rcSw'), chips=document.getElementById('rcChips'), tl=document.getElementById('rcTiles');
-if(navigator.serviceWorker){ navigator.serviceWorker.getRegistration().then(function(reg){
-if(!reg){ sw.textContent='no keeper awake \u00b7 offline will fail \u00b7 load once online to pour'; }
-else { var st=reg.active?'activated':(reg.waiting?'waiting to take over':(reg.installing?'installing':'idle'));
-sw.textContent='keeper \u00b7 sw.js \u00b7 '+st+(reg.waiting?' \u00b7 refresh once more to hand over':''); } }); }
-else sw.textContent='this glass has no serviceWorker \u00b7 offline unsupported';
-if(!('caches' in window)){ chips.innerHTML=''; tl.textContent='cache API asleep on this glass'; return; }
-caches.keys().then(function(ks){
-var held={}, tiles=0, done=0;
-function paintChips(h){ chips.innerHTML=''; KNOWN.forEach(function(p){ chips.appendChild(chip(p,!!h[p])); }); }
-if(!ks.length){ paintChips({}); tl.textContent='the rock is empty \u00b7 0 tiles'; return; }
-ks.forEach(function(k){ caches.open(k).then(function(c){ c.keys().then(function(rs){
-rs.forEach(function(r){ var u=r.url||'';
-if(/(\/tiles\/|tile\.openstreetmap|cartocdn|opentopomap|arcgis)/i.test(u)) tiles++;
-KNOWN.forEach(function(p){ if(u.slice(-p.length)===p||u.indexOf('/'+p)>-1) held[p]=true; }); });
-if(++done===ks.length){ paintChips(held); tl.textContent='the rock holds \u00b7 '+tiles+' poured tile'+(tiles===1?'':'s')+' \u00b7 '+Object.keys(held).length+' of '+KNOWN.length+' pages seated'; }
-}); }); });
-});
+function chip(name,ok,dim){
+ var s=document.createElement('span');
+ s.style.cssText='font:9px ui-monospace,Consolas,monospace;letter-spacing:.08em;padding:3px 8px;border:1px solid '+(ok?(dim?'#3a4a5c':'#58a36a'):'#c8452c')+';color:'+(ok?(dim?'#93a1b0':'#58a36a'):'#c8452c');
+ s.textContent=(ok?'\u2713 ':'\u2715 ')+name;
+ return s;
 }
-function mount(){
-if(document.getElementById('rockCensus')) return true;
-var host=document.querySelector('.wrap')||document.body;
-var card=document.createElement('div'); card.id='rockCensus';
-card.style.cssText='border:1px solid var(--line);border-left:3px solid var(--frost);background:var(--panel);padding:12px 14px;margin-top:14px';
-card.innerHTML='<div style="font-family:Georgia,serif;font-style:italic;font-size:12px;color:var(--ink)">the rock census \u00b7 offline confirmation</div>'
-+'<div class="mini" id="rcSw" style="margin-top:6px;color:#5c6875">asking the keeper ..</div>'
-+'<div id="rcChips" style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap"></div>'
-+'<div class="mini" id="rcTiles" style="margin-top:8px;color:#5c6875"></div>'
-+'<div style="margin-top:8px"><button id="rcGo" style="background:none;border:1px solid var(--frost);color:var(--frost);font:10px ui-monospace,Consolas,monospace;letter-spacing:.1em;padding:5px 10px;cursor:pointer">recount \u21bb</button>'
-+'<span class="mini" style="margin-left:8px;color:#5c6875">seated = in the rock now \u00b7 missing = not poured \u00b7 a deploy re-pours when sw.js changes bytes</span></div>';
-var first=host.querySelector('.card');
-if(first&&first.nextSibling) host.insertBefore(card, first.nextSibling); else host.appendChild(card);
-document.getElementById('rcGo').onclick=count;
-count();
-return true;
+function recount(){
+ paintWire(); paintSw();
+ var chips=document.getElementById('rfChips'), ex=document.getElementById('rfExtra'), odo=document.getElementById('rfOdo');
+ if(!chips) return;
+ if(!('caches' in window)){ odo.textContent='cache API asleep on this glass'; return; }
+ caches.keys().then(function(ks){
+  var held={}, extras={}, tiles=0, done=0;
+  function finish(){
+   chips.innerHTML=''; KNOWN.forEach(function(p){ chips.appendChild(chip(p.replace('.html',''),!!held[p],false)); });
+   ex.innerHTML=''; var names=Object.keys(extras).sort(), xn=0;
+   names.forEach(function(n){ if(xn>=14) return; xn++; ex.appendChild(chip(n,true,true)); });
+   if(names.length>14){ var m=document.createElement('span'); m.style.cssText='font:9px ui-monospace,Consolas,monospace;color:#5c6875;align-self:center'; m.textContent='\u00b7 +'+(names.length-14)+' more'; ex.appendChild(m); }
+   odo.textContent='the rock holds \u00b7 '+tiles+' poured tile'+(tiles===1?'':'s')+' \u00b7 '+Object.keys(held).length+' of '+KNOWN.length+' rooms seated \u00b7 '+ks.length+' shelf'+(ks.length===1?'':'s');
+  }
+  if(!ks.length){ chips.innerHTML=''; ex.innerHTML=''; odo.textContent='the rock is empty \u00b7 open any room once online to pour'; return; }
+  ks.forEach(function(k){ caches.open(k).then(function(c){ c.keys().then(function(rs){
+   rs.forEach(function(r){ var u=r.url||'';
+    if(/(\/tiles\/|tile\.openstreetmap|cartocdn|opentopomap|arcgis)/i.test(u)){ tiles++; return; }
+    var b=u.split('/').pop()||'';
+    for(var i=0;i<KNOWN.length;i++){ if(b===KNOWN[i]){ held[b]=true; return; } }
+    if(/\.(html|js|json|webmanifest)$/.test(b)) extras[b]=1;
+   });
+   if(++done===ks.length) finish();
+  }); }); });
+ });
 }
-if(!mount()){ var t=setInterval(function(){ if(mount()) clearInterval(t); },600); setTimeout(function(){ clearInterval(t); },10000); }
+function mount(){ var h=document.getElementById('ksP-refresher'); if(!h) return setTimeout(mount,400); if(sec.parentNode) return; h.appendChild(sec); wire(); recount(); }
+function wire(){
+ addEventListener('online',paintWire); addEventListener('offline',paintWire);
+ document.getElementById('rfSeed').onclick=function(){ var b=this, o=b.textContent;
+  if(!navigator.onLine){ b.textContent='the wire is dead'; setTimeout(function(){ b.textContent=o; },1600); return; }
+  if(!(navigator.serviceWorker&&navigator.serviceWorker.controller)){ b.textContent='keeper not holding this tab \u00b7 reload once'; setTimeout(function(){ b.textContent=o; },2200); return; }
+  b.textContent='seeding \u2026'; navigator.serviceWorker.controller.postMessage('hive-seed');
+  var done=function(ev){ if(ev.data==='hive-seeded'){ navigator.serviceWorker.removeEventListener('message',done); b.textContent='seeded \u2713'; setTimeout(function(){ b.textContent=o; recount(); },1200); } };
+  navigator.serviceWorker.addEventListener('message',done);
+  setTimeout(function(){ navigator.serviceWorker.removeEventListener('message',done); if(b.textContent==='seeding \u2026') b.textContent=o; recount(); },9000);
+ };
+ document.getElementById('rfSweep').onclick=function(){ var b=this, o=b.textContent;
+  caches.keys().then(function(ks){ var stray=ks.filter(function(k){ return LIVE.indexOf(k)<0; });
+   if(!stray.length){ b.textContent='no stray shelves'; setTimeout(function(){ b.textContent=o; },1600); return; }
+   if(!confirm('sweep '+stray.length+' stray shelf'+(stray.length===1?'':'s')+'? ('+stray.join(', ')+') \u00b7 the live rock stays untouched.')) return;
+   Promise.all(stray.map(function(k){ return caches.delete(k); })).then(function(){ recount(); });
+  });
+ };
+ document.getElementById('rfClear').onclick=function(){
+  if(!confirm('clear the rock? every seated page AND every poured tile dies \u00b7 the house needs the wire to rebuild.')) return;
+  Promise.all(LIVE.map(function(k){ return caches.delete(k).catch(function(){}); })).then(function(){ recount(); });
+ };
+ document.addEventListener('click',function(e){ var t=e.target&&e.target.closest?e.target.closest('#ksTabs button'):null; if(t&&t.getAttribute('data-t')==='refresher') setTimeout(recount,60); });
+ addEventListener('hashchange',function(){ if(location.hash.replace('#','')==='refresher') setTimeout(recount,60); });
+}
+mount();
 })();
 </script>
   
