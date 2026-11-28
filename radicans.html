@@ -177,7 +177,7 @@ el('curHd').textContent='the curriculum \u00b7 '+(S.custom.title||'my roads')+' 
 /* ---- detail ---- */
 function renderDetail(){
 var t=T(selT), c=el('tpCard'); c.innerHTML='';
-c.innerHTML='<div class="hd" style="font-size:12px">'+esc(NAMES[selT]||selT)+' \u00b7 the topic root</div>'
+c.innerHTML='<div class="hd" style="font-size:12px">'+esc(nameof(selT))+' \u00b7 the topic root</div>'
 +'<div class="row" style="margin-top:8px">'
 +'<button id="tpSt" style="border-color:'+SC[t.st]+';color:'+SC[t.st]+'">'+t.st+'</button>'
 +'<input id="tpPg" type="range" min="0" max="100" value="'+t.pg+'" style="flex:1;min-width:120px">'
@@ -195,7 +195,7 @@ el('tpPg').oninput=function(){ t.pg=+this.value; el('tpPgL').textContent=t.pg+'%
 el('tpNote').oninput=function(){ t.note=this.value; save(); };
 el('tpGate').onclick=function(){ var b=this;
 try{ var G=JSON.parse(localStorage.getItem('hive_gate')||'null')||{}; if(!G.items) G.items=[];
-G.items.unshift({id:'g'+Date.now(),kind:'book',t:(NAMES[selT]||selT)+' \u00b7 radicans',ref:'queued from the bench',st:'queue',pg:0,note:'',now:false});
+G.items.unshift({id:'g'+Date.now(),kind:'book',t:nameOf(selT)+' \u00b7 radicans',ref:'queued from the root',st:'queue',pg:0,note:'',now:false});
 localStorage.setItem('hive_gate',JSON.stringify(G)); b.textContent='queued \u2713'; }catch(e){ b.textContent='gate asleep'; }
 setTimeout(function(){ b.textContent='\u2192 gate'; },1400); };
 var ps=el('tpPj'); ps.innerHTML='<option value="">no project</option>';
@@ -233,7 +233,7 @@ d.innerHTML='<div class="row"><span class="tt" title="tap to rename" style="flex
 +'<span class="mini">'+Math.round(mins/6)/10+'h logged</span>'
 +'<button class="x" style="border:none;color:#c8452c">\u2715</button></div>'
 +'<div class="row" style="margin-top:6px"><input class="pg" type="range" min="0" max="100" value="'+(p.pg||0)+'" style="flex:1"><span class="mini" style="width:34px">'+(p.pg||0)+'%</span></div>'
-+(tops.length?('<div class="mini" style="margin-top:6px">feeds: '+tops.map(function(k){ return esc(NAMES[k]||k); }).join(' \u00b7 ')+'</div>'):'')
++(tops.length?('<div class="mini" style="margin-top:6px">feeds: '+tops.map(function(k){ return esc(nameOf(k)); }).join(' \u00b7 ')+'</div>'):'')
 +'<div class="row" style="margin-top:6px"><input class="lm" type="number" min="0" placeholder="mins" style="width:64px"><input class="lt" placeholder="root note .." style="flex:1"><button class="la" style="border-color:var(--green);color:var(--green)">+ root</button></div>'
 +'<div class="ll" style="margin-top:6px"></div>';
 d.querySelector('.tt').onclick=function(){ var v=prompt('rename project', p.t); if(v){ p.t=v; save(); renderProjects(); renderDetail(); } };
