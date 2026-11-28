@@ -1250,6 +1250,57 @@ f.appendChild(d); })();
 var d=document.createElement('div'); d.id='ksPress'; d.style.cssText='margin-top:6px';
 d.innerHTML='<a href="press.html" style="color:#e5735a;text-decoration:none">the press \u00b7 post-draft finishing & the stamper \u2197</a>';
 f.appendChild(d); })();</script>
+
+<script>
+(function(){
+/* ==== the rock census \u00b7 offline confirmation, mounted in the ledger pillar ==== */
+var KNOWN=['index.html','core.html','eigen.html','axiom.html','keystone.html','baseline.html','regiment.html','crunch.html','gate.html','cover.html','resume.html','press.html','radicans.html'];
+function chip(name,ok){
+var s=document.createElement('span');
+s.style.cssText='font:9px ui-monospace,Consolas,monospace;letter-spacing:.08em;padding:3px 8px;border:1px solid '+(ok?'var(--green)':'var(--red)')+';color:'+(ok?'var(--green)':'var(--red)');
+s.textContent=(ok?'\u2713 ':'\u2715 ')+name.replace('.html','');
+return s;
+}
+function count(){
+var sw=document.getElementById('rcSw'), chips=document.getElementById('rcChips'), tl=document.getElementById('rcTiles');
+if(navigator.serviceWorker){ navigator.serviceWorker.getRegistration().then(function(reg){
+if(!reg){ sw.textContent='no keeper awake \u00b7 offline will fail \u00b7 load once online to pour'; }
+else { var st=reg.active?'activated':(reg.waiting?'waiting to take over':(reg.installing?'installing':'idle'));
+sw.textContent='keeper \u00b7 sw.js \u00b7 '+st+(reg.waiting?' \u00b7 refresh once more to hand over':''); } }); }
+else sw.textContent='this glass has no serviceWorker \u00b7 offline unsupported';
+if(!('caches' in window)){ chips.innerHTML=''; tl.textContent='cache API asleep on this glass'; return; }
+caches.keys().then(function(ks){
+var held={}, tiles=0, done=0;
+function paintChips(h){ chips.innerHTML=''; KNOWN.forEach(function(p){ chips.appendChild(chip(p,!!h[p])); }); }
+if(!ks.length){ paintChips({}); tl.textContent='the rock is empty \u00b7 0 tiles'; return; }
+ks.forEach(function(k){ caches.open(k).then(function(c){ c.keys().then(function(rs){
+rs.forEach(function(r){ var u=r.url||'';
+if(/(\/tiles\/|tile\.openstreetmap|cartocdn|opentopomap|arcgis)/i.test(u)) tiles++;
+KNOWN.forEach(function(p){ if(u.slice(-p.length)===p||u.indexOf('/'+p)>-1) held[p]=true; }); });
+if(++done===ks.length){ paintChips(held); tl.textContent='the rock holds \u00b7 '+tiles+' poured tile'+(tiles===1?'':'s')+' \u00b7 '+Object.keys(held).length+' of '+KNOWN.length+' pages seated'; }
+}); }); });
+});
+}
+function mount(){
+if(document.getElementById('rockCensus')) return true;
+var host=document.querySelector('.wrap')||document.body;
+var card=document.createElement('div'); card.id='rockCensus';
+card.style.cssText='border:1px solid var(--line);border-left:3px solid var(--frost);background:var(--panel);padding:12px 14px;margin-top:14px';
+card.innerHTML='<div style="font-family:Georgia,serif;font-style:italic;font-size:12px;color:var(--ink)">the rock census \u00b7 offline confirmation</div>'
++'<div class="mini" id="rcSw" style="margin-top:6px;color:#5c6875">asking the keeper ..</div>'
++'<div id="rcChips" style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap"></div>'
++'<div class="mini" id="rcTiles" style="margin-top:8px;color:#5c6875"></div>'
++'<div style="margin-top:8px"><button id="rcGo" style="background:none;border:1px solid var(--frost);color:var(--frost);font:10px ui-monospace,Consolas,monospace;letter-spacing:.1em;padding:5px 10px;cursor:pointer">recount \u21bb</button>'
++'<span class="mini" style="margin-left:8px;color:#5c6875">seated = in the rock now \u00b7 missing = not poured \u00b7 a deploy re-pours when sw.js changes bytes</span></div>';
+var first=host.querySelector('.card');
+if(first&&first.nextSibling) host.insertBefore(card, first.nextSibling); else host.appendChild(card);
+document.getElementById('rcGo').onclick=count;
+count();
+return true;
+}
+if(!mount()){ var t=setInterval(function(){ if(mount()) clearInterval(t); },600); setTimeout(function(){ clearInterval(t); },10000); }
+})();
+</script>
   
 </body>
 </html>
