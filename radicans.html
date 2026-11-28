@@ -52,14 +52,27 @@ if(!ok){ location.replace('index.html'); } else { localStorage.setItem(KEY,Strin
 <div style="margin-top:8px;font-size:9px;letter-spacing:.14em;color:#5c6875">tl;dr · <span style="color:#d9a83a">tap a topic · cycle its status · log learn / teach / apply minutes · attach it to a project · the root keeps the score</span></div>
 </div>
 <div class="card">
-<div class="hd" style="font-size:12px">the curriculum · electrical road · chemical road</div>
+<div class="row"><button id="vwHouse" style="border-color:var(--gold);color:var(--gold)">the house roads</button>
+<button id="vwCustom" style="border-color:var(--frost);color:var(--frost)">custom roads</button>
+<span class="mini" id="vwL" style="margin-left:auto"></span></div>
+<div class="hd" style="font-size:12px;margin-top:8px" id="curHd">the curriculum · electrical road · chemical road</div>
+<div id="spineBox">
 <div class="krow"><span class="kl">foundation</span>
 <button class="kc" data-t="s.prog"><span class="dot"></span><span style="flex:1">programming</span><span class="mini">0%</span></button>
 <button class="kc" data-t="s.num"><span class="dot"></span><span style="flex:1">numerical methods</span><span class="mini">0%</span></button></div>
 <div class="krow"><span class="kl"></span>
 <button class="kc" data-t="s.lab"><span class="dot"></span><span style="flex:1">instrumentation & lab</span><span class="mini">0%</span></button>
 <button class="kc" data-t="s.exp"><span class="dot"></span><span style="flex:1">shared experience</span><span class="mini">0%</span></button></div>
+</div>
 <div id="grid"></div>
+<div id="edBox" style="display:none;margin-top:10px">
+<div class="row"><input id="cuTitle" placeholder="custom set name .." style="flex:1">
+<input id="cuHa" placeholder="left road name .." style="flex:1">
+<input id="cuHb" placeholder="right road name .." style="flex:1"></div>
+<div id="cuRows" style="margin-top:8px"></div>
+<div class="row" style="margin-top:6px"><button id="cuAdd" style="border-color:var(--gold);color:var(--gold)">+ stage row</button>
+<span class="mini">rename freely · each topic keeps its progress by hidden id</span></div>
+</div>
 </div>
 <div class="card" id="tpCard"></div>
 <div class="card" id="pjCard"></div>
@@ -76,6 +89,10 @@ try{ S=JSON.parse(localStorage.getItem(KEY)||'null'); }catch(e){}
 if(!S){ try{ S=JSON.parse(localStorage.getItem('hive_cracker')||'null'); }catch(e){} }
 if(!S) S={topics:{},projects:[],iv:1};
 if(!S.topics) S.topics={}; if(!S.projects) S.projects=[];
+if(!S.view) S.view='house';
+if(!S.names) S.names={};
+if(!S.custom) S.custom={title:'my roads', ha:'road one', hb:'road two', rows:[]};
+if(!S.custom.rows) S.custom.rows=[];
 function save(){ try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){} }
 function el(id){ return document.getElementById(id); }
 function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]}); }
@@ -95,18 +112,29 @@ NAMES['s.prog']='programming'; NAMES['s.num']='numerical methods'; NAMES['s.lab'
 function T(id){ if(!S.topics[id]) S.topics[id]={st:'queue',pg:0,note:'',sess:[],proj:''}; return S.topics[id]; }
 var selT='c.spec';
 /* ---- grid ---- */
+function nameOf(id){ return NAMES[id]||S.names[id]||id; }
 function renderGrid(){
 var g=el('grid'); g.innerHTML='';
-CUR.forEach(function(r){
+el('spineBox').style.display=S.view==='house'?'':'none';
+el('edBox').style.display=S.view==='custom'?'block':'none';
+el('vwHouse').className=S.view==='house'?'on':'';
+el('vwCustom').className=S.view==='custom'?'on':'';
+el('curHd').textContent=S.view==='house'?'the curriculum \u00b7 electrical road \u00b7 chemical road':('the curriculum \u00b7 '+(S.custom.title||'my roads')+' \u00b7 '+(S.custom.ha||'road one')+' \u00b7 '+(S.custom.hb||'road two'));
+el('vwL').textContent=S.view==='house'?'the house roads \u00b7 electro-chemical':'custom roads \u00b7 yours to shape';
+var rows=S.view==='house'?CUR:S.custom.rows;
+rows.forEach(function(r,i){
 var row=document.createElement('div'); row.className='krow';
-row.innerHTML='<span class="kl">'+r.s+'</span>';
-[r.e,r.c].forEach(function(p){
+row.innerHTML='<span class="kl" data-kl="'+i+'">'+esc(r.s||'')+'</span>';
+var cells=S.view==='house'?[r.e,r.c]:[r.a,r.b];
+cells.forEach(function(p){
+if(!p||!p[0]){ var sp=document.createElement('span'); sp.className='mini'; sp.style.cssText+=';align-self:center'; sp.textContent='\u00b7'; row.appendChild(sp); return; }
 var t=T(p[0]);
-var b=document.createElement('button'); b.className='kc'+(p[0]===selT?' sel':''); b.setAttribute('data-t',p[0]);
-b.innerHTML='<span class="dot" style="background:'+SC[t.st]+'"></span><span style="flex:1">'+esc(p[1])+'</span><span class="mini">'+t.pg+'%</span>';
+var b=document.createElement('button'); b.className='kc'+(p[0]===selT?' sel':''); b.setAttribute('data-id',p[0]);
+b.innerHTML='<span class="dot" style="background:'+SC[t.st]+'"></span><span class="nm" style="flex:1">'+esc(nameOf(p[0]))+'</span><span class="mini">'+t.pg+'%</span>';
 b.onclick=function(){ selT=p[0]; renderGrid(); renderDetail(); };
 row.appendChild(b); });
 g.appendChild(row); });
+if(S.view==='house'){
 document.querySelectorAll('.kc[data-t^="s."]').forEach(function(b){
 var id=b.getAttribute('data-t'), t=T(id);
 var dt=b.querySelector('.dot'), mn=b.querySelector('.mini');
@@ -114,7 +142,38 @@ if(dt) dt.style.background=SC[t.st];
 if(mn) mn.textContent=t.pg+'%';
 b.className='kc'+(id===selT?' sel':'');
 b.onclick=function(){ selT=id; renderGrid(); renderDetail(); }; });
+} else renderEd();
 }
+function renderEd(){
+var box=el('cuRows'); box.innerHTML='';
+el('cuTitle').value=S.custom.title||''; el('cuHa').value=S.custom.ha||''; el('cuHb').value=S.custom.hb||'';
+S.custom.rows.forEach(function(r,i){
+var d=document.createElement('div'); d.className='row'; d.style.marginTop='6px';
+d.innerHTML='<input class="cs" value="'+esc(r.s||'')+'" placeholder="stage" style="width:110px;flex:none">'
++'<input class="ca" value="'+esc(r.a?r.a[1]:'')+'" placeholder="left topic" style="flex:1">'
++'<input class="cb" value="'+esc(r.b?r.b[1]:'')+'" placeholder="right topic (optional)" style="flex:1">'
++'<button class="x" style="border:none;color:#c8452c">\u2715</button>';
+d.querySelector('.cs').oninput=function(){ r.s=this.value; save(); var kl=document.querySelector('.kl[data-kl="'+i+'"]'); if(kl) kl.textContent=r.s; };
+d.querySelector('.ca').oninput=function(){ if(!r.a) return; r.a[1]=this.value; S.names[r.a[0]]=this.value; save(); paintName(r.a[0],this.value); };
+d.querySelector('.cb').oninput=function(){ if(!r.b) return; r.b[1]=this.value; S.names[r.b[0]]=this.value; save(); paintName(r.b[0],this.value); };
+d.querySelector('.x').onclick=function(){ S.custom.rows.splice(i,1); save(); renderGrid(); };
+box.appendChild(d); });
+}
+function paintName(id,v){
+var ns=document.querySelector('.kc[data-id="'+id+'"] .nm'); if(ns) ns.textContent=v;
+var dh=document.querySelector('#tpCard .hd'); if(selT===id&&dh) dh.textContent=v+' \u00b7 the topic root';
+}
+el('vwHouse').onclick=function(){ S.view='house'; save(); renderGrid(); };
+el('vwCustom').onclick=function(){ S.view='custom'; save(); renderGrid(); };
+el('cuAdd').onclick=function(){ var n=Date.now();
+S.custom.rows.push({s:'stage '+(S.custom.rows.length+1), a:['u'+n+'a','new topic'], b:['u'+n+'b','new topic']});
+S.names['u'+n+'a']='new topic'; S.names['u'+n+'b']='new topic';
+save(); renderGrid(); };
+[['cuTitle','title'],['cuHa','ha'],['cuHb','hb']].forEach(function(p){
+el(p[0]).oninput=function(){ S.custom[p[1]]=this.value; save();
+el('curHd').textContent='the curriculum \u00b7 '+(S.custom.title||'my roads')+' \u00b7 '+(S.custom.ha||'road one')+' \u00b7 '+(S.custom.hb||'road two'); }; });
+
+  
 /* ---- detail ---- */
 function renderDetail(){
 var t=T(selT), c=el('tpCard'); c.innerHTML='';
