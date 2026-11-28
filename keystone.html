@@ -1224,8 +1224,9 @@ function wire(){
   if(!navigator.onLine){ b.textContent='the wire is dead'; setTimeout(function(){ b.textContent=o; },1600); return; }
   if(!(navigator.serviceWorker&&navigator.serviceWorker.controller)){ b.textContent='keeper not holding this tab \u00b7 reload once'; setTimeout(function(){ b.textContent=o; },2200); return; }
   b.textContent='seeding \u2026'; navigator.serviceWorker.controller.postMessage('hive-seed');
-  var done=function(ev){ if(ev.data==='hive-seeded'){ navigator.serviceWorker.removeEventListener('message',done); b.textContent='seeded \u2713'; setTimeout(function(){ b.textContent=o; recount(); },1200); } };
-  navigator.serviceWorker.addEventListener('message',done);
+   var done=function(ev){ if(ev.data&&ev.data.hiveSeeded!=null){ navigator.serviceWorker.removeEventListener('message',done);
+    b.textContent=ev.data.hiveSeeded>0?('seeded \u00b7 '+ev.data.hiveSeeded+'/'+ev.data.of):('the wire lied \u00b7 0 poured');
+    setTimeout(function(){ b.textContent=o; recount(); },1600); } };  navigator.serviceWorker.addEventListener('message',done);
   setTimeout(function(){ navigator.serviceWorker.removeEventListener('message',done); if(b.textContent==='seeding \u2026') b.textContent=o; recount(); },9000);
  };
  document.getElementById('rfSweep').onclick=function(){ var b=this, o=b.textContent;
