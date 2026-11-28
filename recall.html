@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<script>if('serviceWorker' in navigator) addEventListener('load',function(){ navigator.serviceWorker.register('./sw.js').catch(function(){}); });</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0a0d12">
+<link rel="manifest" href="manifest.webmanifest">
+<title>the recall bench | Inn.Visible</title>
+<style>
+:root{--bg:#0a0d12;--panel:#0e141b;--line:#223041;--ink:#e8e4d8;--dim:#93a1b0;--red:#c8452c;--gold:#d9a83a;--green:#58a36a;--frost:#7fb2d9;--mono:ui-monospace,"Cascadia Mono",Consolas,monospace;--serif:Georgia,"Times New Roman",serif}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--mono);padding-bottom:46px}
+header{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;border-bottom:1px solid var(--line)}
+.wrap{max-width:860px;margin:0 auto;padding:16px 14px}
+.card{border:1px solid var(--line);background:var(--panel);padding:12px 14px;margin-top:14px}
+.hd{font-family:var(--serif);font-style:italic;font-size:14px}
+.sub{font-size:9px;letter-spacing:.2em;color:#5c6875;margin-top:3px}
+button{background:none;border:1px solid var(--line);color:var(--dim);font:10px var(--mono);letter-spacing:.1em;padding:6px 12px;cursor:pointer}
+button.on{border-color:var(--gold);color:var(--gold)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.mini{font-size:9px;color:#5c6875;letter-spacing:.1em}
+.fb{display:grid;grid-template-columns:34px repeat(13,1fr);gap:3px;margin-top:10px}
+.fb .sl{font-size:9px;color:#5c6875;align-self:center;text-align:right;padding-right:6px}
+.fb .cell{border:1px solid var(--line);background:var(--bg);color:var(--dim);font:9px var(--mono);padding:9px 0;text-align:center;cursor:default;position:relative}
+.fb .cell.tap{cursor:pointer}
+.fb .cell.hot{border-color:var(--gold);color:var(--gold);background:#1a1408}
+.fb .cell.hot2{border-color:var(--frost);color:var(--frost);background:#0d1620}
+.fb .cell.dot::after{content:"";position:absolute;left:50%;bottom:2px;transform:translateX(-50%);width:4px;height:4px;border-radius:50%;background:#3a4a5c}
+.chip{border:1px solid var(--line);color:var(--dim);font:11px var(--mono);letter-spacing:.08em;padding:7px 14px;cursor:pointer;background:none}
+.chip.ok{border-color:var(--green);color:var(--green)}
+.chip.no{border-color:var(--red);color:var(--red)}
+@media(max-width:640px){.fb{grid-template-columns:24px repeat(13,1fr)}.fb .cell{padding:7px 0;font-size:8px}}
+</style>
+</head>
+<body>
+<script>
+(function(){
+var KEY='hive_access', SES='hive_session', SPAN=1800000;
+var a=localStorage.getItem(KEY);
+var ok=sessionStorage.getItem(SES)==='1'&&a&&+a>Date.now();
+if(!ok){ location.replace('index.html'); } else { localStorage.setItem(KEY,String(Date.now()+SPAN)); }
+})();
+</script>
+<header>
+<div style="font-size:14px;letter-spacing:.3em;color:var(--frost)">THE RECALL BENCH</div>
+<span><a href="baseline.html" style="color:var(--dim);font-size:11px;letter-spacing:.15em;text-decoration:none;margin-right:12px">baseline ↩</a><a href="core.html" style="color:var(--dim);font-size:11px;letter-spacing:.15em;text-decoration:none">core ↩</a></span>
+</header>
+<div class="wrap">
+<div class="card">
+<div class="hd">the recall bench · bassline active recall</div>
+<div class="sub">JUST DO \u00b7 BE REAL \u00b7 LET\u2019S COMMUNICATE (TOGETHER) \u00b7 THE TANGIBLE, NOT THE NOISE</div>
+<div class="mini" style="margin-top:6px">want: [\u2022`~^&*$#+] ? . . . (click_here) \u00b7 name it / find it / interval \u00b7 wrong answers come back sooner, that is the whole game</div>
+<div class="row" style="margin-top:10px">
+<button id="mName" class="on">name it</button>
+<button id="mFind">find it</button>
+<button id="mInt">interval</button>
+<span class="mini" id="stLine" style="margin-left:auto"></span>
+</div>
+</div>
+<div class="card">
+<div class="row"><span class="mini" id="prompt" style="flex:1;font-size:11px;color:var(--ink)"></span><span class="mini" id="flash"></span></div>
+<div class="fb" id="fb"></div>
+<div class="row" id="ans" style="margin-top:12px;justify-content:center"></div>
+<div class="mini" style="margin-top:10px;text-align:center" id="buck"></div>
+</div>
+</div>
+<script>
+(function(){
+var KEY='hive_bassrecall';
+var S; try{ S=JSON.parse(localStorage.getItem(KEY)||'null'); }catch(e){ S=null; }
+if(!S) S={cards:{}, stats:{streak:0,best:0,ok:0,no:0}, mode:'name', iv:1};
+if(!S.cards) S.cards={}; if(!S.stats) S.stats={streak:0,best:0,ok:0,no:0}; if(!S.mode) S.mode='name';
+function save(){ try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){} }
+function el(id){ return document.getElementById(id); }
+var NOTES=['c','c#','d','d#','e','f','f#','g','g#','a','a#','b'];
+var STRINGS=[['G',7],['D',2],['A',9],['E',4]];
+var IV=['unison','minor 2nd','major 2nd','minor 3rd','major 3rd','perfect 4th','tritone','perfect 5th','minor 6th','major 6th','minor 7th','major 7th','octave'];
+var DOTS={3:1,5:1,7:1,9:1,12:1};
+function card(k){ if(!S.cards[k]) S.cards[k]={b:0,seen:0,ok:0}; return S.cards[k]; }
+function pickKey(pool,prefix){
+ var unseen=[], low=[], high=[];
+ pool.forEach(function(k){ var c=card(prefix+k); if(!c.seen) unseen.push(k); else if(c.b<2) low.push(k); else high.push(k); });
+ var bag=unseen.length?unseen:(low.length?low:high);
+ if(!bag.length) bag=pool;
+ return bag[Math.floor(Math.random()*bag.length)];
+}
+var Q=null;
+function newQ(){
+ var i, pool;
+ if(S.mode==='name'||S.mode==='find'){
+  pool=[]; for(i=0;i<12;i++) pool.push(i);
+  var pc=pickKey(pool,'n');
+  var opts=[pc], guard=0;
+  while(opts.length<4&&guard++<60){ var d=Math.floor(Math.random()*12); if(opts.indexOf(d)<0) opts.push(d); }
+  opts.sort(function(){ return Math.random()-0.5; });
+  Q={pc:pc, opts:opts, str:Math.floor(Math.random()*4), fret:null};
+  var open=STRINGS[Q.str][1], cells=[];
+  for(i=0;i<13;i++){ if((open+i)%12===pc) cells.push(i); }
+  Q.showFret=cells[Math.floor(Math.random()*cells.length)];
+ } else {
+  pool=[]; for(i=0;i<13;i++) pool.push(i);
+  var d2=pickKey(pool,'i');
+  var st=Math.floor(Math.random()*4), f0=Math.floor(Math.random()*(13-d2));
+  Q={d:d2, str:st, f0:f0, f1:f0+d2, opts:[d2], guard:0};
+  while(Q.opts.length<4&&Q.guard++<60){ var x=Math.floor(Math.random()*13); if(Q.opts.indexOf(x)<0) Q.opts.push(x); }
+  Q.opts.sort(function(){ return Math.random()-0.5; });
+ }
+ paint();
+}
+function fbHtml(tap){
+ var h='<div class="sl"></div>';
+ for(var f=0;f<13;f++) h+='<div class="mini" style="text-align:center;color:#5c6875;align-self:center">'+f+'</div>';
+ STRINGS.forEach(function(s,si){
+  h+='<div class="sl">'+s[0]+'</div>';
+  for(var f=0;f<13;f++){
+   var cls='cell'+(DOTS[f]?' dot':'')+(tap?' tap':'');
+   var hot='';
+   if(Q){ if(S.mode==='name'&&si===Q.str&&f===Q.showFret) cls+=' hot';
+    if(S.mode==='interval'&&si===Q.str&&(f===Q.f0||f===Q.f1)) cls+=' '+(f===Q.f0?'hot':'hot2'); }
+   h+='<button class="'+cls+'" data-s="'+si+'" data-f="'+f+'">'+((s[1]+f)%12===0||true?'':'')+'</button>';
+  }
+ });
+ return h;
+}
+function paint(){
+ var fb=el('fb'); fb.innerHTML=fbHtml(S.mode==='find');
+ var taps=fb.querySelectorAll('.cell.tap');
+ for(var i=0;i<taps.length;i++) taps[i].onclick=function(){ answer(+this.getAttribute('data-s'),+this.getAttribute('data-f')); };
+ var p=el('prompt'), ans=el('ans'); ans.innerHTML='';
+ if(S.mode==='name'){ p.textContent='name the lit fret \u00b7 string '+STRINGS[Q.str][0]+' \u00b7 fret '+Q.showFret;
+  Q.opts.forEach(function(o){ var b=document.createElement('button'); b.className='chip'; b.textContent=NOTES[o]; b.onclick=function(){ answerNote(o,b); }; ans.appendChild(b); }); }
+ else if(S.mode==='find'){ p.textContent='find '+NOTES[Q.pc]+' \u00b7 tap any true position on the board'; }
+ else { p.textContent='string '+STRINGS[Q.str][0]+' \u00b7 fret '+Q.f0+' \u2192 fret '+Q.f1+' \u00b7 name the distance';
+  Q.opts.forEach(function(o){ var b=document.createElement('button'); b.className='chip'; b.textContent=IV[o]; b.onclick=function(){ answerIv(o,b); }; ans.appendChild(b); }); }
+ el('flash').textContent='';
+ paintStats();
+}
+function paintStats(){
+ var st=S.stats, again=0, soon=0, known=0;
+ Object.keys(S.cards).forEach(function(k){ var b=S.cards[k].b; if(b<1) again++; else if(b<3) soon++; else known++; });
+ el('stLine').textContent='streak '+st.streak+' \u00b7 best '+st.best+' \u00b7 acc '+(st.ok+st.no?Math.round(st.ok/(st.ok+st.no)*100)+'%':'\u2014');
+ el('buck').textContent='again '+again+' \u00b7 soon '+soon+' \u00b7 known '+known+' \u00b7 the weak ones return until they are fluent';
+}
+function grade(okVal, keyPrefix, key, btn){
+ var c=card(keyPrefix+key); c.seen++;
+ var st=S.stats;
+ if(okVal){ c.ok++; c.b=Math.min(4,c.b+1); st.ok++; st.streak++; st.best=Math.max(st.best,st.streak);
+  el('flash').textContent='held \u2713'; el('flash').style.color='var(--green)'; if(btn) btn.className+=' ok'; }
+ else { c.b=0; st.no++; st.streak=0;
+  el('flash').textContent='again \u00b7 it returns sooner'; el('flash').style.color='var(--red)'; if(btn) btn.className+=' no'; }
+ save(); paintStats();
+ setTimeout(newQ, okVal?650:1100);
+}
+function answerNote(o,btn){ if(Q.lock) return; Q.lock=1; grade(o===Q.pc,'n',Q.pc,btn); setTimeout(function(){ Q.lock=0; },700); }
+function answerIv(o,btn){ if(Q.lock) return; Q.lock=1; grade(o===Q.d,'i',Q.d,btn); setTimeout(function(){ Q.lock=0; },700); }
+function answer(si,f){ if(Q.lock) return; Q.lock=1;
+ var pc=(STRINGS[si][1]+f)%12, good=pc===Q.pc;
+ var cell=el('fb').querySelector('.cell[data-s="'+si+'"][data-f="'+f+'"]');
+ if(cell) cell.className+= good?' ok hot':' no hot';
+ grade(good,'n',Q.pc,cell);
+ setTimeout(function(){ Q.lock=0; },700); }
+el('mName').onclick=function(){ S.mode='name'; save(); setMode(); newQ(); };
+el('mFind').onclick=function(){ S.mode='find'; save(); setMode(); newQ(); };
+el('mInt').onclick=function(){ S.mode='interval'; save(); setMode(); newQ(); };
+function setMode(){ el('mName').className=S.mode==='name'?'on':''; el('mFind').className=S.mode==='find'?'on':''; el('mInt').className=S.mode==='interval'?'on':''; }
+setMode(); newQ();
+})();
+</script>
+</body>
+</html>
