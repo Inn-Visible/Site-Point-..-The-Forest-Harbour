@@ -47,9 +47,9 @@ if(!ok){ location.replace('index.html'); } else { localStorage.setItem(KEY,Strin
 </header>
 <div class="wrap">
 <div class="card">
-<div class="hd">the radicans · the rooting bench · learn, teach, apply, record</div>
+<div class="hd">the radicans · where study takes root · learn, teach, apply, record</div>
 <div class="sub">THE BRIDGE BETWEEN THE LIBRARY AND THE LAB · MOSS OVER BARE ROCK · E.ENG = ELECTROMAGNETIC THEORY, POWER & CONTROL, CIRCUIT BEHAVIOUR · C.ENG = THERMODYNAMICS, TRANSPORT PHENOMENA, REACTION KINETICS, MATERIAL TRANSFORMATION</div>
-<div style="margin-top:8px;font-size:9px;letter-spacing:.14em;color:#5c6875">tl;dr · <span style="color:#d9a83a">tap a topic · cycle its status · log learn / teach / apply minutes · attach it to a project · the bench keeps the score</span></div>
+<div style="margin-top:8px;font-size:9px;letter-spacing:.14em;color:#5c6875">tl;dr · <span style="color:#d9a83a">tap a topic · cycle its status · log learn / teach / apply minutes · attach it to a project · the root keeps the score</span></div>
 </div>
 <div class="card">
 <div class="hd" style="font-size:12px">the curriculum · electrical road · chemical road</div>
@@ -118,7 +118,7 @@ b.onclick=function(){ selT=id; renderGrid(); renderDetail(); }; });
 /* ---- detail ---- */
 function renderDetail(){
 var t=T(selT), c=el('tpCard'); c.innerHTML='';
-c.innerHTML='<div class="hd" style="font-size:12px">'+esc(NAMES[selT]||selT)+' \u00b7 the topic bench</div>'
+c.innerHTML='<div class="hd" style="font-size:12px">'+esc(NAMES[selT]||selT)+' \u00b7 the topic root</div>'
 +'<div class="row" style="margin-top:8px">'
 +'<button id="tpSt" style="border-color:'+SC[t.st]+';color:'+SC[t.st]+'">'+t.st+'</button>'
 +'<input id="tpPg" type="range" min="0" max="100" value="'+t.pg+'" style="flex:1;min-width:120px">'
@@ -160,7 +160,7 @@ L.appendChild(r); });
 /* ---- projects ---- */
 function renderProjects(){
 var c=el('pjCard'); c.innerHTML='';
-c.innerHTML='<div class="hd" style="font-size:12px">the projects \u00b7 where the roads meet the bench</div>'
+c.innerHTML='<div class="hd" style="font-size:12px">the projects \u00b7 where the roads meet the root</div>'
 +'<div class="row" style="margin-top:8px"><input id="pjNew" placeholder="new project \u00b7 supercapacitor cell, electrolyzer stack .." style="flex:1"><button id="pjAdd" style="border-color:var(--gold);color:var(--gold)">+ project</button></div>'
 +'<div id="pjList"></div>';
 el('pjAdd').onclick=function(){ var v=el('pjNew').value.trim(); if(!v) return;
@@ -175,10 +175,10 @@ d.innerHTML='<div class="row"><span class="tt" title="tap to rename" style="flex
 +'<button class="x" style="border:none;color:#c8452c">\u2715</button></div>'
 +'<div class="row" style="margin-top:6px"><input class="pg" type="range" min="0" max="100" value="'+(p.pg||0)+'" style="flex:1"><span class="mini" style="width:34px">'+(p.pg||0)+'%</span></div>'
 +(tops.length?('<div class="mini" style="margin-top:6px">feeds: '+tops.map(function(k){ return esc(NAMES[k]||k); }).join(' \u00b7 ')+'</div>'):'')
-+'<div class="row" style="margin-top:6px"><input class="lm" type="number" min="0" placeholder="mins" style="width:64px"><input class="lt" placeholder="bench note .." style="flex:1"><button class="la" style="border-color:var(--green);color:var(--green)">+ bench</button></div>'
++'<div class="row" style="margin-top:6px"><input class="lm" type="number" min="0" placeholder="mins" style="width:64px"><input class="lt" placeholder="root note .." style="flex:1"><button class="la" style="border-color:var(--green);color:var(--green)">+ root</button></div>'
 +'<div class="ll" style="margin-top:6px"></div>';
 d.querySelector('.tt').onclick=function(){ var v=prompt('rename project', p.t); if(v){ p.t=v; save(); renderProjects(); renderDetail(); } };
-d.querySelector('.x').onclick=function(){ if(!confirm('release \u201c'+p.t+'\u201d? its bench log goes with it.')) return;
+d.querySelector('.x').onclick=function(){ if(!confirm('release \u201c'+p.t+'\u201d? its root log goes with it.')) return;
 S.projects.splice(i,1); Object.keys(S.topics).forEach(function(k){ if(S.topics[k].proj===p.id) S.topics[k].proj=''; }); save(); renderProjects(); renderDetail(); };
 d.querySelector('.pg').oninput=function(){ p.pg=+this.value; var mn=d.querySelectorAll('.mini')[1]; if(mn) mn.textContent=p.pg+'%'; save(); };
 d.querySelector('.la').onclick=function(){
@@ -202,7 +202,7 @@ S.projects.forEach(function(p){ p.log.forEach(function(s){ out.push({d:s.d,m:'ap
 return out;
 }
 function renderTally(){
-var c=el('tlCard'); c.innerHTML='<div class="hd" style="font-size:12px">the bench score \u00b7 seven days</div>';
+var c=el('tlCard'); c.innerHTML='<div class="hd" style="font-size:12px">the root score \u00b7 seven days</div>';
 var g=document.createElement('div'); g.className='row'; g.style.cssText+=';margin-top:8px;justify-content:center';
 var tot={learn:0,teach:0,apply:0}, days={};
 var now=new Date(); now.setHours(12,0,0,0);
@@ -218,13 +218,13 @@ if(!days[iso(d2)]) d2=addD(d2,-1);
 while(days[iso(d2)]&&streak<400){ streak++; d2=addD(d2,-1); }
 var v=document.createElement('div'); v.className='verdict';
 var wk=tot.learn+tot.teach+tot.apply;
-v.textContent= wk>=300? 'the bench is hot \u00b7 five hours or more this week \u00b7 the roots are running'
+v.textContent= wk>=300? 'the root runs hot \u00b7 five hours or more this week \u00b7 it is holding'
 : wk>=120? 'steady hands \u00b7 two hours or more \u00b7 the roads are moving'
-: wk>=30? 'a taste of the bench \u00b7 half an hour \u00b7 the next session is the whole cure'
+: wk>=30? 'a taste of the root \u00b7 half an hour \u00b7 the next session is the whole cure'
 : 'a bare week \u00b7 one logged session restarts the story';
 c.appendChild(v);
 var sl=document.createElement('div'); sl.className='mini'; sl.style.cssText+=';text-align:center;margin-top:6px';
-sl.textContent='streak \u00b7 '+streak+' day'+(streak===1?'':'s')+' at the bench';
+sl.textContent='streak \u00b7 '+streak+' day'+(streak===1?'':'s')+' at the root';
 c.appendChild(sl);
 }
 renderGrid(); renderDetail(); renderProjects(); renderTally();
