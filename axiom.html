@@ -2881,6 +2881,45 @@ report(seated()||fr, 'back \u00b7 tries '+p+(seated()? ' \u00b7 still seated \u0
 },900);
 })();
 </script>
+
+<script>
+(function(){
+/* ==== the bench window \u00b7 a living door between library and lab ==== */
+var NAMES={'e.math':'calc \u00b7 linear algebra','c.math':'calc \u00b7 differential eqs','e.phy':'electromagnetism','c.phy':'thermodynamics','e.core':'circuit analysis','c.core':'mass & energy balances','e.int':'electronics','c.int':'fluid mechanics','e.adv':'control theory','c.adv':'reaction engineering','e.spec':'power systems','c.spec':'electrochemistry','e.app':'embedded systems','c.app':'material processing','s.prog':'programming','s.num':'numerical methods','s.lab':'instrumentation & lab','s.exp':'shared experience'};
+function h6(m){ return Math.round((m||0)/6)/10; }
+function mount(){
+var wrap=document.querySelector('.wrap'); if(!wrap) return false;
+if(document.getElementById('benchWin')) return true;
+['ksRadic','ksCrack'].forEach(function(id){ var e=document.getElementById(id); if(e) e.remove(); });
+var here=location.pathname.indexOf('eigen')>-1?'lib':(location.pathname.indexOf('axiom')>-1?'lab':'');
+if(!here) return true;
+var S=null; try{ S=JSON.parse(localStorage.getItem('hive_radicans')||'null'); }catch(e){}
+var tot={learn:0,teach:0,apply:0}, days={}, hands=[], feeds=[];
+if(S&&S.topics){ Object.keys(S.topics).forEach(function(k){ var t=S.topics[k];
+(t.sess||[]).forEach(function(s){ tot[s.m]=(tot[s.m]||0)+(s.mins||0); days[s.d]=(days[s.d]||0)+(s.mins||0); });
+if(t.st==='learning'||t.st==='teaching') hands.push(NAMES[k]||k);
+if(t.proj) feeds.push(NAMES[k]||k); }); }
+var proj=(S&&S.projects)?S.projects.length:0;
+if(S&&S.projects){ S.projects.forEach(function(p){ (p.log||[]).forEach(function(s){ tot.apply+=(s.mins||0); days[s.d]=(days[s.d]||0)+(s.mins||0); }); }); }
+var streak=0, d=new Date(); d.setHours(12,0,0,0);
+function iso(x){ return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0'); }
+if(!days[iso(d)]) d.setDate(d.getDate()-1);
+while(days[iso(d)]&&streak<400){ streak++; d.setDate(d.getDate()-1); }
+var line= here==='lib'
+ ? ('this week \u00b7 learn '+h6(tot.learn)+'h \u00b7 teach '+h6(tot.teach)+'h \u00b7 in the hands: '+(hands.slice(0,2).join(' \u00b7 ')||'nothing yet')+' \u00b7 streak '+streak)
+ : ('this week \u00b7 apply '+h6(tot.apply)+'h \u00b7 '+proj+' project'+(proj===1?'':'s')+' on the bench \u00b7 feeding: '+(feeds.slice(0,2).join(' \u00b7 ')||'nothing yet')+' \u00b7 streak '+streak);
+var card=document.createElement('div'); card.id='benchWin';
+card.style.cssText='border:1px solid var(--line);border-left:3px solid var(--green);background:var(--panel);padding:10px 14px;margin-top:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap';
+card.innerHTML='<span style="font-family:Georgia,serif;font-style:italic;font-size:12px;color:var(--ink)">'+(here==='lib'?'the bench \u00b7 what the reading is rooting toward':'the bench \u00b7 what the doing is studying')+'</span>'
++'<span style="font-size:9px;color:#5c6875;letter-spacing:.1em;flex:1;min-width:200px">'+line+'</span>'
++'<a href="radicans.html" style="border:1px solid var(--green);color:var(--green);font:10px ui-monospace,Consolas,monospace;letter-spacing:.1em;padding:5px 10px;text-decoration:none">open the bench \u2197</a>';
+var first=wrap.querySelector('.card');
+if(first&&first.nextSibling) wrap.insertBefore(card, first.nextSibling); else wrap.appendChild(card);
+return true;
+}
+if(!mount()){ var t=setInterval(function(){ if(mount()) clearInterval(t); },600); setTimeout(function(){ clearInterval(t); },8000); }
+})();
+</script>
   
 </body>
 </html>
