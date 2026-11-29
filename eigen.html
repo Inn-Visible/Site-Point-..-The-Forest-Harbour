@@ -838,7 +838,101 @@ setTimeout(function(){
 })();
 </script>
 
-
+<script>
+/* ---- the basal shelf \u00b7 the canon \u00b7 burn-proof bedrock for the library ---- */
+(function(){
+var BOOKCACHE='hive-books-v1';
+var CANON=[
+['on-ramp','Calculus Made Easy','Thompson','PD','https://www.gutenberg.org/ebooks/33283'],
+['programming','Think Python','Downey','free','https://greenteapress.com/wp/think-python/'],
+['programming','Structure & Interpretation of Computer Programs','Abelson & Sussman','free','https://sicp.mit.edu'],
+['numerical methods','Numerical Methods','Chasnov','free','https://www.math.hkust.edu.hk/~machas/numerical-methods.pdf'],
+['instrumentation & lab','Lessons in Electric Circuits (all vols)','Kuphaldt','open','https://www.ibiblio.org/kuphaldt/electricCircuits/'],
+['shared experience','The Cathedral & the Bazaar','Raymond','open','http://www.catb.org/esr/writings/cathedral-bazaar/'],
+['linear algebra','Linear Algebra','Hefferon','open','https://joshua.smcvt.edu/linearalgebra/'],
+['linear algebra','A First Course in Linear Algebra','Beezer','open','https://linear.ups.edu'],
+['differential eq\u2019s','A Treatise on Differential Equations','Boole','PD','https://www.gutenberg.org/ebooks/search/?query=boole+treatise+differential+equations'],
+['electromagnetism','Electromagnetics','Ellingson','open','https://open.umn.edu/opentextbooks/search?term=electromagnetics'],
+['electromagnetism','A Treatise on Electricity & Magnetism','Maxwell','PD','https://archive.org/search?query=maxwell+treatise+electricity+and+magnetism'],
+['thermodynamics','Reflections on the Motive Power of Fire','Carnot','PD','https://www.gutenberg.org/ebooks/search/?query=carnot+reflections+motive+power'],
+['thermodynamics','the open thermodynamics shelf','Open Textbook Library','open','https://open.umn.edu/opentextbooks/search?term=thermodynamics'],
+['circuit analysis','Lessons in Electric Circuits vol I','Kuphaldt','open','https://www.ibiblio.org/kuphaldt/electricCircuits/'],
+['mass & energy balances','Basic Principles & Calculations in Chemical Engineering','Himmelblau & Riggs','catalog',''],
+['electronics','Lessons in Electric Circuits vol III','Kuphaldt','open','https://www.ibiblio.org/kuphaldt/electricCircuits/'],
+['electronics','The Art of Electronics','Horowitz & Hill','catalog',''],
+['fluid mechanics','Basics of Fluid Mechanics','Bar-Meir','free','https://www.potto.org/'],
+['control theory','Feedback Systems','\u00c5str\u00f6m & Murray','free','https://feedbacksystems.org'],
+['reaction engineering','Elements of Chemical Reaction Engineering','Fogler','catalog',''],
+['reaction engineering','the Elements web modules','Fogler','free','https://websites.umich.edu/~elements/'],
+['power systems','Power System Analysis & Design','Glover & Sarma','catalog',''],
+['electrochemistry','An Introduction to Electrochemistry','Findlay','PD','https://archive.org/search?query=findlay+introduction+to+electrochemistry'],
+['electrochemistry','Experimental Researches in Electricity','Faraday','PD','https://www.gutenberg.org/ebooks/search/?query=faraday+experimental+researches+electricity'],
+['embedded systems','Making Embedded Systems','E. White','catalog',''],
+['embedded systems','vendor reference manuals (CMSIS et al)','ARM et al','free','https://developer.arm.com/documentation/'],
+['material processing','Materials Science & Engineering','Callister','catalog',''],
+['material processing','early metallurgy scans','various','PD','https://archive.org/search?query=metallurgy+of+iron+and+steel']];
+function hc(h){ return h==='PD'?'#58a36a':(h==='catalog'?'#5c6875':'#7fb2d9'); }
+function status(m){ var s=document.getElementById('bsStat'); if(s) s.textContent=m; }
+function queue(i,btn){
+ try{ var G=JSON.parse(localStorage.getItem('hive_gate')||'null')||{}; if(!G.items) G.items=[];
+  var t=CANON[i][1]+' \u00b7 '+CANON[i][2], dup=false;
+  G.items.forEach(function(it){ if(it.t===t) dup=true; });
+  if(dup){ if(btn){ btn.textContent='already queued'; setTimeout(function(){ btn.textContent='\u2192 gate'; },1400); } return 0; }
+  G.items.unshift({id:'g'+Date.now()+i,kind:'book',t:t,ref:'the canon \u00b7 '+CANON[i][0],st:'queue',pg:0,note:'',now:false});
+  localStorage.setItem('hive_gate',JSON.stringify(G));
+  if(btn){ btn.textContent='queued \u2713'; setTimeout(function(){ btn.textContent='\u2192 gate'; },1400); }
+  return 1; }catch(e){ return 0; } }
+function read(i,btn){
+ var src=CANON[i][4]; if(!src){ status('catalog row \u00b7 borrow or buy \u00b7 the house fences no stolen bytes'); return; }
+ if(navigator.onLine){ window.open(src,'_blank'); return; }
+ if(!('caches' in window)){ status('no rock on this glass'); return; }
+ caches.match(src).then(function(h){
+  if(!h){ status('not in the rock \u00b7 pour when the wire is live'); return; }
+  h.blob().then(function(b){ window.open(URL.createObjectURL(b),'_blank'); });
+ }).catch(function(){ status('the rock refused \u00b7 wait for wire'); }); }
+function pour(btn){
+ if(!navigator.onLine){ status('the wire is dead \u00b7 the rock holds what it holds'); return; }
+ if(!('caches' in window)){ status('no cache API on this glass'); return; }
+ btn.textContent='pouring \u2026';
+ caches.open(BOOKCACHE).then(function(c){
+  var jobs=CANON.filter(function(r){ return r[4]; }), done=0, held=0;
+  jobs.forEach(function(r){
+   c.match(r[4]).then(function(hit){ if(hit){ done++; held++; if(done===jobs.length) finish(); return; }
+    c.add(r[4]).then(function(){ held++; }).catch(function(){}).then(function(){ done++; if(done===jobs.length) finish(); }); }); });
+  function finish(){ btn.textContent='pour the free canon'; status('the rock holds '+held+' of '+jobs.length+' sources \u00b7 refusals are the wire\u2019s conscience, not yours'); }
+ }); }
+function mount(){
+ if(document.getElementById('basalShelf')) return true;
+ var host=null, all=document.querySelectorAll('div,section');
+ for(var i=0;i<all.length;i++){ if(/the shelf \u00b7 your books/i.test((all[i].textContent||'').slice(0,200))){ host=all[i]; break; } }
+ var card=document.createElement('section'); card.id='basalShelf';
+ card.style.cssText='max-width:960px;margin:26px auto 0;border:1px solid #223041;background:#0e141b;padding:16px;font-family:ui-monospace,Consolas,monospace;color:#93a1b0';
+ var h='<div style="text-align:center;font-family:Georgia,serif;font-style:italic;font-size:14px;color:#93a1b0">the basal shelf \u00b7 the canon</div>'
+ +'<div style="text-align:center;font-size:9px;color:#5c6875;letter-spacing:.2em;margin:4px 0 12px">BURN-PROOF \u00b7 LIVES IN THE FILE, NOT THE POCKET \u00b7 PD GREEN \u00b7 FREE/OPEN FROST \u00b7 CATALOG DIM</div>';
+ CANON.forEach(function(r,i){
+  h+='<div style="display:flex;gap:8px;align-items:baseline;padding:4px 0;border-bottom:1px solid #1a2430;flex-wrap:wrap">'
+   +'<span style="font-size:9px;color:#5c6875;letter-spacing:.1em;min-width:110px">'+r[0]+'</span>'
+   +'<span style="flex:1;font-size:10px;color:#e8e4d8;min-width:180px">'+r[1]+' <span style="color:#93a1b0">\u00b7 '+r[2]+'</span></span>'
+   +'<span style="font-size:8px;letter-spacing:.1em;color:'+hc(r[3])+';border:1px solid '+hc(r[3])+';padding:1px 6px">'+r[3]+'</span>'
+   +(r[4]?'<button data-r="'+i+'" style="background:none;border:1px solid #223041;color:#93a1b0;font:9px ui-monospace;padding:3px 8px;cursor:pointer">read \u2197</button>':'')
+   +'<button data-q="'+i+'" style="background:none;border:1px solid #223041;color:#7fb2d9;font:9px ui-monospace;padding:3px 8px;cursor:pointer">\u2192 gate</button></div>'; });
+ h+='<div style="margin-top:12px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap">'
+  +'<button id="bsPour" style="background:none;border:1px solid #d9a83a;color:#d9a83a;font:10px ui-monospace;padding:7px 14px;cursor:pointer">pour the free canon</button>'
+  +'<button id="bsSeed" style="background:none;border:1px solid #7fb2d9;color:#7fb2d9;font:10px ui-monospace;padding:7px 14px;cursor:pointer">queue the canon \u2192 gate</button></div>'
+  +'<div id="bsStat" style="margin-top:8px;text-align:center;font-size:9px;color:#5c6875;letter-spacing:.12em">read \u2197 opens the legal source online \u00b7 or the poured blob from the rock offline</div>';
+ card.innerHTML=h;
+ if(host) host.parentNode.insertBefore(card, host);
+ else { var w=document.querySelector('.wrap')||document.querySelector('main')||document.body; w.appendChild(card); }
+ card.querySelectorAll('[data-r]').forEach(function(b){ b.onclick=function(){ read(+b.getAttribute('data-r'), b); }; });
+ card.querySelectorAll('[data-q]').forEach(function(b){ b.onclick=function(){ queue(+b.getAttribute('data-q'), b); }; });
+ document.getElementById('bsPour').onclick=function(){ pour(this); };
+ document.getElementById('bsSeed').onclick=function(){ var n=0; CANON.forEach(function(r,i){ n+=queue(i,null); });
+  status('queued '+n+' \u00b7 duplicates skipped'); };
+ return true;
+}
+if(!mount()){ var t=setInterval(function(){ if(mount()) clearInterval(t); },600); setTimeout(function(){ clearInterval(t); },10000); }
+})();
+</script>
   
 </body>
 </html>
