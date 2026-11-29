@@ -1153,7 +1153,7 @@ f.appendChild(d); })();</script>
 <script>
 /* ---- THE REFRESHER \u00b7 offline confirmation \u00b7 quiet foundation ---- */
 (function(){
-var LIVE=['hive-core-v1','hive-kit-v1','hive-tiles-v1','hive-gis-tiles-v1'];
+var LIVE=['hive-core-v1','hive-kit-v1','hive-tiles-v1','hive-gis-tiles-v1','hive-books-v1'];
 var KNOWN=['index.html','core.html','eigen.html','axiom.html','keystone.html','baseline.html','regiment.html','crunch.html','gate.html','cover.html','resume.html','press.html','radicans.html','recall.html'];
 function askNames(){ try{ if(navigator.serviceWorker&&navigator.serviceWorker.controller) navigator.serviceWorker.controller.postMessage('hive-names'); }catch(e){} }
 if(navigator.serviceWorker&&navigator.serviceWorker.addEventListener) navigator.serviceWorker.addEventListener('message',function(ev){ if(ev.data&&ev.data.hiveNames){ LIVE=ev.data.hiveNames; recount(); } });
