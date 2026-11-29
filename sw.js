@@ -202,7 +202,7 @@ function gisSea(){
 })();
 
 self.addEventListener('message',function(ev){
- if(ev.data==='hive-names'){ try{ ev.source.postMessage({hiveNames:[CORE,KIT,TILES,GISCACHE]}); }catch(e){} return; }
+ if(ev.data==='hive-names'){ try{ ev.source.postMessage({hiveNames:[CORE,KIT,TILES,GISCACHE,'hive-books-v1']}); }catch(e){} return; }
   if(ev.data==='hive-seed'){
     var all=PAGES.concat(['./kit.html','./parlor.html','./donations.html','./board.html']);
        caches.open(CORE).then(function(c){
