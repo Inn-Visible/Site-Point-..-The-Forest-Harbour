@@ -857,19 +857,19 @@ var CANON=[
 ['thermodynamics','Reflections on the Motive Power of Fire','Carnot','PD','https://www.gutenberg.org/ebooks/search/?query=carnot+reflections+motive+power',''],
 ['thermodynamics','the open thermodynamics shelf','Open Textbook Library','open','https://open.umn.edu/opentextbooks/search?term=thermodynamics',''],
 ['circuit analysis','Lessons in Electric Circuits vol I','Kuphaldt','open','https://www.ibiblio.org/kuphaldt/electricCircuits/','https://www.ibiblio.org/kuphaldt/electricCircuits/DC/DC.pdf'],
-['mass & energy balances','Basic Principles & Calculations in Chemical Engineering','Himmelblau & Riggs','catalog','',''],
+['mass & energy balances','Basic Principles & Calculations in Chemical Engineering','Himmelblau & Riggs','catalog','','https://openlibrary.org/search?q=Basic+Principles+and+Calculations+in+Chemical+Engineering']
 ['electronics','Lessons in Electric Circuits vol III','Kuphaldt','open','https://www.ibiblio.org/kuphaldt/electricCircuits/','https://www.ibiblio.org/kuphaldt/electricCircuits/Semi/Semi.pdf'],
-['electronics','The Art of Electronics','Horowitz & Hill','catalog','',''],
+['electronics','The Art of Electronics','Horowitz & Hill','catalog','https://openlibrary.org/search?q=The+Art+of+Electronics'],
 ['fluid mechanics','Basics of Fluid Mechanics','Bar-Meir','free','https://www.potto.org/',''],
 ['control theory','Feedback Systems','\u00c5str\u00f6m & Murray','free','https://feedbacksystems.org',''],
-['reaction engineering','Elements of Chemical Reaction Engineering','Fogler','catalog','',''],
+['reaction engineering','Elements of Chemical Reaction Engineering','Fogler','catalog','https://openlibrary.org/search?q=Elements+of+Chemical+Reaction+Engineering'],
 ['reaction engineering','the Elements web modules','Fogler','free','https://websites.umich.edu/~elements/',''],
-['power systems','Power System Analysis & Design','Glover & Sarma','catalog','',''],
+['power systems','Power System Analysis & Design','Glover & Sarma','catalog','','https://openlibrary.org/search?q=Power+System+Analysis+and+Design'],
 ['electrochemistry','An Introduction to Electrochemistry','Findlay','PD','https://archive.org/search?query=findlay+introduction+to+electrochemistry',''],
 ['electrochemistry','Experimental Researches in Electricity','Faraday','PD','https://www.gutenberg.org/ebooks/search/?query=faraday+experimental+researches+electricity',''],
-['embedded systems','Making Embedded Systems','E. White','catalog','',''],
+['embedded systems','Making Embedded Systems','E. White','catalog','','https://openlibrary.org/search?q=Making+Embedded+Systems'],
 ['embedded systems','vendor reference manuals (CMSIS et al)','ARM et al','free','https://developer.arm.com/documentation/',''],
-['material processing','Materials Science & Engineering','Callister','catalog','',''],
+['material processing','Materials Science & Engineering','Callister','catalog','','https://openlibrary.org/search?q=Materials+Science+and+Engineering+Callister'],
 ['material processing','early metallurgy scans','various','PD','https://archive.org/search?query=metallurgy+of+iron+and+steel','']];
 function hc(h){ return h==='PD'?'#58a36a':(h==='catalog'?'#5c6875':'#7fb2d9'); }
 function status(m){ var s=document.getElementById('bsStat'); if(s) s.textContent=m; }
@@ -891,10 +891,10 @@ function shelve(i,file,cb){ var p=bookPath(i);
 function read(i){ var p=bookPath(i);
   caches.match(p).then(function(h){
     if(h){ h.blob().then(function(b){ window.open(URL.createObjectURL(b),'_blank'); }); return; }
-    if(navigator.onLine){ window.open(CANON[i][5]||CANON[i][4],'_blank'); status('reading from the door \u00b7 shelve \u23ce to keep it offline'); }
+    if(navigator.onLine){ window.open(CANON[i][5]||CANON[i][6]||CANON[i][4],'_blank'); status('reading from the door \u00b7 shelve \u23ce to keep it offline'); }
     else status('not in the rock \u00b7 shelve it when the wire lives'); }); }
-function door(i){ window.open(CANON[i][5]||CANON[i][4],'_blank');
-  status('save it with your browser\u2019s own downloader \u00b7 then shelve \u23ce it here'); }
+function door(i){ window.open(CANON[i][5]||CANON[i][6]||CANON[i][4],'_blank');
+  status(CANON[i][5]?'save it with your browser\u2019s own downloader \u00b7 then shelve \u23ce it here':'acquire or borrow lawfully \u00b7 then shelve \u23ce your own copy'); }
 function queue(i,btn){
  try{ var G=JSON.parse(localStorage.getItem('hive_gate')||'null')||{}; if(!G.items) G.items=[];
   var t=CANON[i][1]+' \u00b7 '+CANON[i][2], dup=false;
@@ -933,10 +933,10 @@ function mount(){
    +'<span style="flex:1;font-size:10px;color:#e8e4d8;min-width:170px">'+r[1]+' <span style="color:#93a1b0">\u00b7 '+r[2]+'</span></span>'
    +'<span style="font-size:8px;letter-spacing:.1em;color:'+hc(r[3])+';border:1px solid '+hc(r[3])+';padding:1px 6px">'+r[3]+'</span>'
    +'<span id="rk'+i+'" style="font-size:8px;letter-spacing:.1em;border:1px solid #223041;color:#5c6875;padding:1px 6px">not shelved</span>'
-   +(r[4]||r[5]?'<button data-r="'+i+'" style="background:none;border:1px solid #223041;color:#93a1b0;font:9px ui-monospace;padding:3px 8px;cursor:pointer">read \u2197</button>':'')
-   +(r[5]?'<button data-d="'+i+'" style="background:none;border:1px solid #7fb2d9;color:#7fb2d9;font:9px ui-monospace;padding:3px 8px;cursor:pointer">door \u2197</button>'
-        +'<button data-s="'+i+'" style="background:none;border:1px solid #58a36a;color:#58a36a;font:9px ui-monospace;padding:3px 8px;cursor:pointer">shelve \u23ce</button>':'')
-   +'<button data-q="'+i+'" style="background:none;border:1px solid #223041;color:#7fb2d9;font:9px ui-monospace;padding:3px 8px;cursor:pointer">\u2192 gate</button></div>'; });
+     +'<button data-r="'+i+'" style="background:none;border:1px solid #223041;color:#93a1b0;font:9px ui-monospace;padding:3px 8px;cursor:pointer">read \u2197</button>'
+   +((r[5]||r[4]||r[6])?'<button data-d="'+i+'" style="background:none;border:1px solid #7fb2d9;color:#7fb2d9;font:9px ui-monospace;padding:3px 8px;cursor:pointer">door \u2197</button>':'')
+   +'<button data-s="'+i+'" style="background:none;border:1px solid #58a36a;color:#58a36a;font:9px ui-monospace;padding:3px 8px;cursor:pointer">shelve \u23ce</button>'
+       +'<button data-q="'+i+'" style="background:none;border:1px solid #223041;color:#7fb2d9;font:9px ui-monospace;padding:3px 8px;cursor:pointer">\u2192 gate</button></div>'; });
  h+='<div style="margin-top:12px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap">'
   +'<button id="bsMany" style="background:none;border:1px solid #58a36a;color:#58a36a;font:10px ui-monospace;padding:7px 14px;cursor:pointer">shelve many \u23ce</button>'
   +'<button id="bsPour" style="background:none;border:1px solid #d9a83a;color:#d9a83a;font:10px ui-monospace;padding:7px 14px;cursor:pointer">pour the CORS-willing</button>'
@@ -958,7 +958,7 @@ function mount(){
  many.onchange=function(){ var fs=many.files||[], done=0, missed=[];
   Array.prototype.forEach.call(fs,function(f){
    var fn=f.name.toLowerCase().replace(/\.[a-z0-9]+$/,'');
-   var row=-1; CANON.forEach(function(r,i){ if(row>-1||!r[5]) return;
+   var row=-1; CANON.forEach(function(r,i){ if(row>-1) return;
      var s=slug(r[1]); if(fn.indexOf(s)>-1||s.indexOf(fn)>-1||fn.indexOf(s.slice(0,12))>-1) row=i; });
    if(row<0){ missed.push(f.name); return; }
    shelve(row,f,function(ok){ done++; if(!ok) missed.push(f.name);
@@ -968,7 +968,7 @@ function mount(){
  card.querySelector('#bsPour').onclick=function(){ pourCors(this); };
  card.querySelector('#bsSeed').onclick=function(){ var n=0; CANON.forEach(function(r,i){ n+=queue(i,null); });
   status('queued '+n+' \u00b7 duplicates skipped'); };
- CANON.forEach(function(r,i){ if(r[5]) check(i); });
+ CANON.forEach(function(r,i){ check(i); });
  return true;
 }
 if(!mount()){ var t=setInterval(function(){ if(mount()) clearInterval(t); },600); setTimeout(function(){ clearInterval(t); },10000); }
