@@ -1593,7 +1593,7 @@ var BLUERE=/63,\s*127,\s*193|99,\s*196,\s*255|156,\s*196,\s*232|127,\s*178,\s*22
 var BLUEHX=/#3f7fc1|#63c4ff|#7fb2d9|#9cc4e8|#2f6ba8|#24425f|#6f9cc4/i;
 function isBlue(v){ return typeof v==='string'&&(BLUERE.test(v)||BLUEHX.test(v)); }
 function repaint(el,acc,t){
- var nodes=el.querySelectorAll('*');
+ var nodes=[el].concat([].slice.call(el.querySelectorAll('*')));
  for(var i=0;i<nodes.length;i++){ var s=nodes[i].style; if(!s) continue;
   if(isBlue(s.color)) s.color=t;
   if(isBlue(s.borderColor)) s.borderColor=acc;
@@ -1627,6 +1627,7 @@ st.textContent=
  +'.wire{background:linear-gradient(90deg,transparent,var(--acc,#5a6f9a) 10%,var(--hot,#8fa3c8) 50%,var(--acc,#5a6f9a) 90%,transparent)!important}'
  +'.fret .wire{background:linear-gradient(90deg,var(--accD,#2a3550),var(--acc,#5a6f9a) 18%,var(--hot,#8fa3c8) 50%,var(--acc,#5a6f9a) 82%,var(--accD,#2a3550))!important}'
  +'.string .note{color:var(--txt,#7787a8)!important}'
+ +'.dock .fig{color:var(--txt,#7787a8)!important}'
  +'.nook a{color:var(--txt,#7787a8)!important}'
  +'.tri.a polygon{stroke:var(--acc,#5a6f9a)!important}'
  +'footer{border-top:1px solid #241f2b!important}'
