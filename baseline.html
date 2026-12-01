@@ -1295,9 +1295,8 @@ var d=document.createElement('div'); d.id='bsRecall'; d.style.cssText='margin-to
 d.innerHTML='<a href="recall.html" style="color:#7fb2d9;text-decoration:none">the recall bench \u00b7 bassline active recall \u2197</a>';
 f.appendChild(d); })();</script>
 
-
 <script>
-/* ---- the lantern sundial \u00b7 how bright is it where you are \u00b7 moths by night, butterflies by day ---- */
+/* ---- the lantern sundial \u00b7 goth cut \u00b7 how bright is it where you are \u00b7 moths by night, butterflies by day ---- */
 (function(){
 var KEYLOC='hive_sundial_loc';
 function R(x){ return x*Math.PI/180; } function Dg(x){ return x*180/Math.PI; }
@@ -1336,77 +1335,97 @@ function cloud(){ try{ var w=JSON.parse(localStorage.getItem('hive_wx_full')||'n
 function brightPct(el,cl){ var b; if(el<=-6)b=0; else if(el<0)b=0.3*(el+6)/6; else b=0.3+0.7*Math.min(1,el/60);
   if(cl!=null) b*=(1-0.55*cl/100); return Math.max(0,Math.min(100,Math.round(b*100))); }
 var PAL={
- night:{sky:'#05070c',band:'#0a0f18',glow:'#78dcc8',flame:'#78dcc8',glass:'#0f1a1c',wing:'#93a1b0',stars:1,glowOp:.85,flameOp:1,poem:'banked embers \u00b7 the lantern keeps the watch'},
- dawn:{sky:'#170f14',band:'#d98a6a',glow:'#d9a83a',flame:'#d9a83a',glass:'#2a1a14',wing:'#d97fa8',stars:.35,glowOp:.5,flameOp:.85,poem:'first light \u00b7 the lantern yields the sky'},
- day:{sky:'#16222e',band:'#cfe0ea',glow:'#f1d078',flame:'#0e141b',glass:'#dfe8ee',wing:'#b07fd9',stars:0,glowOp:0,flameOp:0,poem:'sun up \u00b7 the lantern rests, its glass bright'},
- dusk:{sky:'#140f1c',band:'#7a5a8f',glow:'#b07fd9',flame:'#d9a83a',glass:'#241a26',wing:'#7fb2e5',stars:.35,glowOp:.55,flameOp:.85,poem:'the tall flame \u00b7 the moths come back'}};
+ night:{top:'#050408',mid:'#0a0710',hor:'#16090c',fog:.28,glass:'#120d12',flame:'#c98a3a',glow:.8,stars:.9,wing:'#d8cfc0',sun:'#3a3f47',rim:'#2a2530',watch:'#c98a3a',poem:'banked embers \u00b7 the lantern keeps the watch'},
+ dawn:{top:'#0a0710',mid:'#241016',hor:'#5c1620',fog:.5,glass:'#1a1216',flame:'#c98a3a',glow:.55,stars:.3,wing:'#c46a6a',sun:'#d8cfc0',rim:'#8a1f2b',watch:'#c46a6a',poem:'first light \u00b7 the lantern yields the sky'},
+ day:{top:'#1a2026',mid:'#2a323a',hor:'#4a5058',fog:.35,glass:'#3a4048',flame:'#c98a3a',glow:0,stars:0,wing:'#9a7fb0',sun:'#d8cfc0',rim:'#8f97a3',watch:'#d8cfc0',poem:'sun up \u00b7 the lantern rests, its glass cold'},
+ dusk:{top:'#0a0710',mid:'#1c1220',hor:'#3a1a2a',fog:.5,glass:'#160f18',flame:'#c98a3a',glow:.6,stars:.35,wing:'#8f97a3',sun:'#c46a6a',rim:'#5c1620',watch:'#9a7fb0',poem:'the tall flame \u00b7 the moths come home'}};
+var ROM=['VI','VIII','X','XII','II','IIII','VI'];
 function mount(){
  if(document.getElementById('lanternDial')) return true;
  var host=null, all=document.querySelectorAll('div,section');
  for(var i=0;i<all.length;i++){ if(/the studio/i.test((all[i].textContent||'').slice(0,120))){ host=all[i]; break; } }
  var st=document.createElement('style');
  st.textContent='@keyframes ldSpin{to{transform:rotate(360deg)}}'
- +'.ldOrb{transform-origin:180px 124px;animation:ldSpin 26s linear infinite}'
- +'.ldOrb.b{animation-duration:37s;animation-direction:reverse}'
- +'.ldOrb.c{animation-duration:49s}';
+ +'.ldOrb{transform-origin:180px 124px;animation:ldSpin 34s linear infinite}'
+ +'.ldOrb.b{animation-duration:47s;animation-direction:reverse}'
+ +'.ldOrb.c{animation-duration:61s}'
+ +'@keyframes ldFog{from{transform:translateX(-26px)}to{transform:translateX(26px)}}'
+ +'.ldFog{animation:ldFog 44s ease-in-out infinite alternate}';
  document.head.appendChild(st);
  var card=document.createElement('section'); card.id='lanternDial';
- card.style.cssText='max-width:520px;margin:30px auto 0;border:1px solid #223041;outline:1px solid #223041;outline-offset:4px;background:#0b0f16;padding:16px 14px 12px;font-family:ui-monospace,Consolas,monospace;color:#93a1b0;text-align:center';
+ card.style.cssText='max-width:520px;margin:30px auto 0;border:1px solid #3a2f3f;outline:1px solid #5c1620;outline-offset:4px;background:#0a0809;padding:16px 14px 12px;font-family:ui-monospace,Consolas,monospace;color:#8f97a3;text-align:center';
  card.innerHTML=
- '<div style="font-family:Georgia,serif;font-style:italic;font-size:14px;color:#e8e4d8">the lantern sundial \u00b7 how bright is it where you are</div>'
- +'<div style="font-size:8px;letter-spacing:.3em;color:#5c6875;margin:4px 0 10px">SUNUP \u00b7 DAWN/DUSK \u00b7 SUNDOWN \u00b7 READ FROM INSIDE</div>'
- +'<svg id="ldSvg" viewBox="0 0 360 230" style="width:100%;display:block">'
- +'<rect id="ldSky" x="0" y="0" width="360" height="190" fill="#05070c"/>'
- +'<rect id="ldDay" x="0" y="0" width="360" height="190" fill="#cfe0ea" opacity="0"/>'
+ '<div style="font-family:Georgia,serif;font-style:italic;font-size:14px;color:#d8cfc0">the lantern sundial \u00b7 how bright is it where you are</div>'
+ +'<div style="font-size:8px;letter-spacing:.35em;color:#7a4a50;margin:5px 0 10px">\u2020 SUNUP \u00b7 DAWN/DUSK \u00b7 SUNDOWN \u00b7 READ FROM INSIDE \u2020</div>'
+ +'<svg id="ldSvg" viewBox="0 0 360 240" style="width:100%;display:block">'
+ +'<defs>'
+ +'<linearGradient id="ldSkyG" x1="0" y1="0" x2="0" y2="1"><stop id="ldS0" offset="0" stop-color="#050408"/><stop id="ldS1" offset=".62" stop-color="#0a0710"/><stop id="ldS2" offset="1" stop-color="#16090c"/></linearGradient>'
+ +'<radialGradient id="ldVig" cx=".5" cy=".46" r=".72"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".78"/></radialGradient>'
+ +'<radialGradient id="ldGlowG"><stop id="ldG0" offset="0" stop-color="#c98a3a" stop-opacity=".5"/><stop offset="1" stop-color="#c98a3a" stop-opacity="0"/></radialGradient>'
+ +'<linearGradient id="ldFogG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8f97a3" stop-opacity="0"/><stop offset=".5" stop-color="#8f97a3" stop-opacity=".5"/><stop offset="1" stop-color="#8f97a3" stop-opacity="0"/></linearGradient>'
+ +'</defs>'
+ +'<rect x="0" y="0" width="360" height="196" fill="url(#ldSkyG)"/>'
+ +'<rect id="ldDay" x="0" y="0" width="360" height="196" fill="#d8cfc0" opacity="0"/>'
  +'<g id="ldStars"></g>'
- +'<rect id="ldBand" x="0" y="176" width="360" height="14" fill="#0a0f18" opacity=".8"/>'
- +'<line x1="40" y1="190" x2="320" y2="190" stroke="#223041" stroke-width="1"/>'
- +'<path d="M60,190 A120,120 0 0 1 300,190" fill="none" stroke="#223041" stroke-dasharray="3 4"/>'
+ +'<g class="ldFog"><rect id="ldFogR" x="-30" y="168" width="420" height="22" fill="url(#ldFogG)" opacity=".3"/></g>'
+ +'<path d="M60,190 A120,120 0 0 1 300,190" fill="none" stroke="#3a2f3f" stroke-width="1"/>'
+ +'<path d="M64,190 A116,116 0 0 1 296,190" fill="none" stroke="#2a2530" stroke-width="1"/>'
  +'<g id="ldTicks"></g>'
- +'<circle id="ldSun" cx="180" cy="70" r="6" fill="#d9a83a" stroke="#f1d078" stroke-width="1.5"/>'
- +'<path d="M14,34 C60,26 96,44 150,38 C166,36 176,40 180,44 C190,38 214,42 236,34 C268,24 306,40 346,30" fill="none" stroke="#3a2c20" stroke-width="3" stroke-linecap="round"/>'
- +'<path d="M96,40 C92,30 84,26 78,24 M236,34 C240,24 248,20 254,18 M150,38 C148,30 142,26 138,24" fill="none" stroke="#3a2c20" stroke-width="1.5" stroke-linecap="round"/>'
- +'<line x1="180" y1="44" x2="180" y2="92" stroke="#4a3826" stroke-width="1.5" stroke-dasharray="2 3"/>'
- +'<circle id="ldGlow" cx="180" cy="124" r="64" fill="url(#ldG)" opacity=".85"/>'
- +'<defs><radialGradient id="ldG"><stop id="ldG0" offset="0" stop-color="#78dcc8" stop-opacity=".55"/><stop offset="1" stop-color="#78dcc8" stop-opacity="0"/></radialGradient></defs>'
- +'<path d="M172,96 L188,96 L194,104 L166,104 Z" fill="#4a3826"/>'
- +'<circle cx="180" cy="93" r="4" fill="none" stroke="#4a3826" stroke-width="1.5"/>'
- +'<rect id="ldGlass" x="166" y="104" width="28" height="40" rx="4" fill="#0f1a1c" opacity=".65"/>'
- +'<ellipse id="ldFlame" cx="180" cy="126" rx="6" ry="11" fill="#78dcc8" opacity="1"/>'
- +'<ellipse id="ldFlame2" cx="180" cy="129" rx="2.6" ry="5" fill="#e8e4d8" opacity=".8"/>'
- +'<rect x="166" y="104" width="28" height="40" rx="4" fill="none" stroke="#4a3826" stroke-width="2"/>'
- +'<line x1="180" y1="104" x2="180" y2="144" stroke="#4a3826" stroke-width="1" opacity=".6"/>'
- +'<path d="M164,144 L196,144 L192,151 L168,151 Z" fill="#4a3826"/>'
- +'<g class="ldOrb"><path id="ldW1" d="M232,112 C226,106 222,110 224,114 C226,117 230,115 232,112 C234,115 238,117 240,114 C242,110 238,106 232,112 Z" fill="#93a1b0" opacity=".8"/></g>'
- +'<g class="ldOrb b"><path id="ldW2" d="M128,138 C122,132 118,136 120,140 C122,143 126,141 128,138 C130,141 134,143 136,140 C138,136 134,132 128,138 Z" fill="#93a1b0" opacity=".65"/></g>'
- +'<g class="ldOrb c"><path id="ldW3" d="M186,168 C181,163 178,166 179,169 C181,172 184,170 186,168 C188,170 191,172 193,169 C194,166 191,163 186,168 Z" fill="#93a1b0" opacity=".5"/></g>'
- +'<ellipse cx="180" cy="206" rx="46" ry="6" fill="#000" opacity=".35"/>'
+ +'<line x1="36" y1="190" x2="324" y2="190" stroke="#5c1620" stroke-width="1"/>'
+ +'<g id="ldRays" opacity="0"></g>'
+ +'<circle id="ldSun" cx="180" cy="70" r="5" fill="#d8cfc0" stroke="#8a1f2b" stroke-width="1.2"/>'
+ +'<path d="M10,30 C48,24 74,38 108,30 C138,24 158,36 178,42 C198,34 226,40 252,30 C282,20 316,36 350,26" fill="none" stroke="#241a12" stroke-width="3.4" stroke-linecap="round"/>'
+ +'<path d="M74,32 L70,22 M108,30 L112,20 M150,34 L146,24 M214,38 L218,28 M252,30 L248,20 M300,30 L304,20 M40,28 L36,20 M330,28 L334,20" stroke="#241a12" stroke-width="1.4" stroke-linecap="round"/>'
+ +'<circle cx="180" cy="46" r="2.2" fill="none" stroke="#3a2f3f" stroke-width="1.2"/><circle cx="180" cy="52" r="2.2" fill="none" stroke="#3a2f3f" stroke-width="1.2"/><circle cx="180" cy="58" r="2.2" fill="none" stroke="#3a2f3f" stroke-width="1.2"/><line x1="180" y1="60" x2="180" y2="84" stroke="#3a2f3f" stroke-width="1.2"/>'
+ +'<circle id="ldGlow" cx="180" cy="126" r="58" fill="url(#ldGlowG)" opacity=".8"/>'
+ +'<line x1="180" y1="84" x2="180" y2="93" stroke="#8f97a3" stroke-width="1.4"/><line x1="176.5" y1="87.5" x2="183.5" y2="87.5" stroke="#8f97a3" stroke-width="1.4"/>'
+ +'<path d="M180,93 L175,100 L185,100 Z" fill="#2a2530" stroke="#8f97a3" stroke-width=".8"/>'
+ +'<path d="M168,100 L192,100 L196,107 L164,107 Z" fill="#2a2530" stroke="#8f97a3" stroke-width=".8"/>'
+ +'<rect id="ldGlass" x="168" y="107" width="24" height="38" fill="#120d12" opacity=".8"/>'
+ +'<line x1="176" y1="107" x2="176" y2="145" stroke="#3a2f3f" stroke-width=".8"/><line x1="184" y1="107" x2="184" y2="145" stroke="#3a2f3f" stroke-width=".8"/><line x1="168" y1="126" x2="192" y2="126" stroke="#3a2f3f" stroke-width=".8"/>'
+ +'<path d="M168,107 C163,118 163,134 168,145 M192,107 C197,118 197,134 192,145" fill="none" stroke="#2a2530" stroke-width="2.2"/>'
+ +'<rect x="177" y="132" width="6" height="13" fill="#d8cfc0" opacity=".85"/>'
+ +'<path id="ldFlame" d="M180,118 C176,124 177,129 180,131 C183,129 184,124 180,118 Z" fill="#c98a3a" opacity="1"/>'
+ +'<ellipse id="ldFlame2" cx="180" cy="127" rx="1.6" ry="3.4" fill="#f1d078" opacity=".9"/>'
+ +'<path d="M164,145 L196,145 L190,152 L170,152 Z" fill="#2a2530" stroke="#8f97a3" stroke-width=".8"/>'
+ +'<line x1="180" y1="152" x2="180" y2="157" stroke="#3a2f3f" stroke-width="1.2"/><path d="M180,157 L177,161 L180,165 L183,161 Z" fill="#2a2530" stroke="#8f97a3" stroke-width=".7"/>'
+ +'<g class="ldOrb"><path id="ldW1" d="M236,110 C229,104 224,108 226,113 C228,116 233,114 236,110 C239,114 244,116 246,113 C248,108 243,104 236,110 Z M236,110 L236,116" fill="#d8cfc0" opacity=".75"/></g>'
+ +'<g class="ldOrb b"><path id="ldW2" d="M124,140 C118,135 114,138 116,142 C118,145 122,143 124,140 C126,143 130,145 132,142 C134,138 130,135 124,140 Z M124,140 L124,145" fill="#d8cfc0" opacity=".6"/></g>'
+ +'<g class="ldOrb c"><path id="ldW3" d="M188,172 C183,168 180,170 181,173 C183,176 186,174 188,172 C190,174 193,176 195,173 C196,170 193,168 188,172 Z M188,172 L188,176" fill="#d8cfc0" opacity=".45"/></g>'
+ +'<ellipse cx="180" cy="212" rx="52" ry="6" fill="#000" opacity=".5"/>'
+ +'<rect x="0" y="0" width="360" height="240" fill="url(#ldVig)" pointer-events="none"/>'
  +'</svg>'
- +'<div id="ldWatch" style="margin-top:8px;font-family:Georgia,serif;font-style:italic;font-size:13px;color:#d9a83a"></div>'
- +'<div style="margin:8px auto 0;max-width:340px;height:6px;border:1px solid #223041"><div id="ldBar" style="height:100%;width:0%;background:#d9a83a"></div></div>'
- +'<div id="ldBright" style="margin-top:5px;font-size:10px;letter-spacing:.12em;color:#93a1b0"></div>'
- +'<div id="ldTimes" style="margin-top:6px;font-size:9px;letter-spacing:.1em;color:#5c6875"></div>'
- +'<div style="margin-top:8px"><button id="ldLoc" style="background:none;border:1px solid #223041;color:#5c6875;font:9px ui-monospace;letter-spacing:.12em;padding:4px 10px;cursor:pointer">set pines</button> <span id="ldLocN" style="font-size:9px;color:#5c6875"></span></div>'
- +'<div style="margin-top:10px;border-top:1px solid #223041;padding-top:6px;font-size:8px;letter-spacing:.3em;color:#5c6875">AND IN THE END \u00b7 LIFE GOES ON</div>';
+ +'<div id="ldWatch" style="margin-top:9px;font-family:Georgia,serif;font-style:italic;font-size:13px;color:#c98a3a"></div>'
+ +'<div style="margin:8px auto 0;max-width:340px;height:7px;border:1px solid #3a2f3f;background:#07060a"><div id="ldBar" style="height:100%;width:0%;background:linear-gradient(90deg,#5c1620,#c98a3a)"></div></div>'
+ +'<div id="ldBright" style="margin-top:6px;font-size:10px;letter-spacing:.14em;color:#d8cfc0"></div>'
+ +'<div id="ldTimes" style="margin-top:6px;font-size:9px;letter-spacing:.12em;color:#8f97a3"></div>'
+ +'<div style="margin-top:9px"><button id="ldLoc" style="background:none;border:1px solid #3a2f3f;color:#8f97a3;font:9px ui-monospace;letter-spacing:.14em;padding:4px 12px;cursor:pointer">set pines</button> <span id="ldLocN" style="font-size:9px;color:#5c6875"></span></div>'
+ +'<div style="margin-top:11px;border-top:1px solid #2a2530;padding-top:7px;font-size:8px;letter-spacing:.32em;color:#7a4a50">\u2020 AND IN THE END \u00b7 LIFE GOES ON \u2020</div>';
  if(host) host.parentNode.insertBefore(card,host);
  else (document.querySelector('main')||document.body).appendChild(card);
+ var NS='http://www.w3.org/2000/svg';
  var g=document.getElementById('ldStars');
- for(var i=0;i<14;i++){ var c=document.createElementNS('http://www.w3.org/2000/svg','circle');
-  c.setAttribute('cx',(20+Math.random()*320).toFixed(0)); c.setAttribute('cy',(8+Math.random()*150).toFixed(0));
-  c.setAttribute('r',(Math.random()<.3?1.4:0.8).toFixed(1)); c.setAttribute('fill','#e8e4d8');
-  c.setAttribute('opacity',(0.2+Math.random()*0.6).toFixed(2)); g.appendChild(c); }
+ for(var i=0;i<16;i++){ var c=document.createElementNS(NS,'circle');
+  c.setAttribute('cx',(16+Math.random()*328).toFixed(0)); c.setAttribute('cy',(6+Math.random()*150).toFixed(0));
+  c.setAttribute('r',(Math.random()<.25?1.3:0.7).toFixed(1)); c.setAttribute('fill','#d8cfc0');
+  c.setAttribute('opacity',(0.15+Math.random()*0.55).toFixed(2)); g.appendChild(c); }
  var tk=document.getElementById('ldTicks');
- for(var h=6;h<=18;h+=2){ var th=R((h-6)/12*180);
-  var x1=180-114*Math.cos(th), y1=190-114*Math.sin(th), x2=180-120*Math.cos(th), y2=190-120*Math.sin(th);
-  var l=document.createElementNS('http://www.w3.org/2000/svg','line');
+ for(var h=0;h<7;h++){ var hr=6+h*2, th=R(h/6*180);
+  var x1=180-116*Math.cos(th), y1=190-116*Math.sin(th), x2=180-120*Math.cos(th), y2=190-120*Math.sin(th);
+  var l=document.createElementNS(NS,'line');
   l.setAttribute('x1',x1);l.setAttribute('y1',y1);l.setAttribute('x2',x2);l.setAttribute('y2',y2);
-  l.setAttribute('stroke','#5c6875');l.setAttribute('stroke-width','1'); tk.appendChild(l);
-  var t=document.createElementNS('http://www.w3.org/2000/svg','text');
-  t.setAttribute('x',180-102*Math.cos(th)); t.setAttribute('y',190-102*Math.sin(th)+3);
-  t.setAttribute('font-size','7'); t.setAttribute('fill','#5c6875'); t.setAttribute('text-anchor','middle');
-  t.textContent=h; tk.appendChild(t); }
+  l.setAttribute('stroke','#8f97a3');l.setAttribute('stroke-width','1'); tk.appendChild(l);
+  var t=document.createElementNS(NS,'text');
+  t.setAttribute('x',180-104*Math.cos(th)); t.setAttribute('y',190-104*Math.sin(th)+3);
+  t.setAttribute('font-size','8'); t.setAttribute('fill','#7a4a50'); t.setAttribute('text-anchor','middle');
+  t.setAttribute('font-family','Georgia,serif'); t.textContent=ROM[h]; tk.appendChild(t); }
+ var ry=document.getElementById('ldRays');
+ for(var k=0;k<8;k++){ var a=R(k*45), ln=document.createElementNS(NS,'line');
+  ln.setAttribute('x1',(Math.cos(a)*8).toFixed(1)); ln.setAttribute('y1',(Math.sin(a)*8).toFixed(1));
+  ln.setAttribute('x2',(Math.cos(a)*12).toFixed(1)); ln.setAttribute('y2',(Math.sin(a)*12).toFixed(1));
+  ln.setAttribute('stroke','#8f97a3'); ln.setAttribute('stroke-width','.8'); ry.appendChild(ln); }
  document.getElementById('ldLoc').onclick=function(){
-  var v=prompt('lat, lon for the lantern\u2019s sky', loc().lat+', '+loc().lon); if(!v) return;
+  var v=prompt('lat, lon for the lantern\u2019s sky \u00b7 kept only in this glass', loc().lat+', '+loc().lon); if(!v) return;
   var p=v.split(','); var la=parseFloat(p[0]), lo=parseFloat(p[1]);
   if(isNaN(la)||isNaN(lo)){ alert('the sky needs two numbers'); return; }
   setLoc({lat:la,lon:lo,name:'custom pines'}); update(); };
@@ -1415,31 +1434,35 @@ function mount(){
   var now=new Date(), s=sun(now), T=times(now), cl=cloud(), b=brightPct(s.el,cl);
   var per= s.el>0.2?'day': s.el<-6?'night': (s.H<0?'dawn':'dusk');
   var P=PAL[per];
-  document.getElementById('ldSky').setAttribute('fill',P.sky);
-  document.getElementById('ldBand').setAttribute('fill',P.band);
-  document.getElementById('ldDay').setAttribute('opacity', per==='day'? (b/100*0.30).toFixed(2):'0');
-  document.getElementById('ldG0').setAttribute('stop-color',P.glow);
-  document.getElementById('ldGlow').setAttribute('opacity',P.glowOp);
-  document.getElementById('ldFlame').setAttribute('fill',P.flame); document.getElementById('ldFlame').setAttribute('opacity',P.flameOp);
-  document.getElementById('ldFlame2').setAttribute('opacity',P.flameOp?0.8:0);
-  document.getElementById('ldGlass').setAttribute('fill',P.glass);
-  document.getElementById('ldGlass').setAttribute('opacity', per==='day'?0.5:0.65);
+  document.getElementById('ldS0').setAttribute('stop-color',P.top);
+  document.getElementById('ldS1').setAttribute('stop-color',P.mid);
+  document.getElementById('ldS2').setAttribute('stop-color',P.hor);
+  document.getElementById('ldDay').setAttribute('opacity', per==='day'? (b/100*0.10).toFixed(2):'0');
+  document.getElementById('ldFogR').setAttribute('opacity',P.fog);
   document.getElementById('ldStars').setAttribute('opacity',P.stars);
+  document.getElementById('ldG0').setAttribute('stop-color',P.flame);
+  document.getElementById('ldGlow').setAttribute('opacity',P.glow);
+  document.getElementById('ldFlame').setAttribute('opacity', per==='day'?0:1);
+  document.getElementById('ldFlame2').setAttribute('opacity', per==='day'?0:.9);
+  document.getElementById('ldGlass').setAttribute('fill',P.glass);
   ['ldW1','ldW2','ldW3'].forEach(function(id){ document.getElementById(id).setAttribute('fill',P.wing); });
   var H0=T.H0||90, th=Math.max(0,Math.min(180,90+s.H*(90/H0)));
   var sx=180-120*Math.cos(R(th)), sy=190-120*Math.sin(R(th));
-  var sunEl=document.getElementById('ldSun');
-  sunEl.setAttribute('cx',sx.toFixed(1)); sunEl.setAttribute('cy',sy.toFixed(1));
-  sunEl.setAttribute('fill', s.el>0?'#d9a83a':'#5c6875'); sunEl.setAttribute('opacity', s.el>0?1:0.4);
+  var su=document.getElementById('ldSun');
+  su.setAttribute('cx',sx.toFixed(1)); su.setAttribute('cy',sy.toFixed(1));
+  su.setAttribute('fill', s.el>0?P.sun:'#3a3f47'); su.setAttribute('stroke', s.el>0&&s.el<12?P.rim:(s.el>0?P.rim:'#2a2530');
+  su.setAttribute('opacity', s.el>-8?1:0.35);
+  var rays=document.getElementById('ldRays');
+  rays.setAttribute('transform','translate('+sx.toFixed(1)+','+sy.toFixed(1)+')');
+  rays.setAttribute('opacity', s.el>0? Math.min(.55, s.el/40).toFixed(2):'0');
   document.getElementById('ldWatch').textContent=per+' \u00b7 '+P.poem;
-  document.getElementById('ldWatch').style.color=P.glow;
-  var bar=document.getElementById('ldBar'); bar.style.width=b+'%';
-  bar.style.background= per==='night'?'#78dcc8': per==='day'?'#d9a83a': P.band;
+  document.getElementById('ldWatch').style.color=P.watch;
+  document.getElementById('ldBar').style.width=b+'%';
   document.getElementById('ldBright').textContent='brightness \u00b7 '+b+'% \u00b7 sun '+(s.el>=0?'+':'')+s.el.toFixed(0)+'\u00b0'+(cl!=null?(' \u00b7 cloud '+cl+'%'):' \u00b7 sky reads alone');
   document.getElementById('ldTimes').textContent= T.polar==='day'? 'the sun never sets today \u00b7 no sundown to wait for'
    : T.polar==='night'? 'the sun never rises today \u00b7 the lantern holds all day'
    : 'dawn '+fmt(T.dawn)+' \u00b7 sunup '+fmt(T.rise)+' \u00b7 sundown '+fmt(T.set)+' \u00b7 dusk-end '+fmt(T.duskEnd);
-  var L=loc(); document.getElementById('ldLocN').textContent=L.name+' \u00b7 '+L.lat.toFixed(2)+', '+L.lon.toFixed(2);
+  var L=loc(); document.getElementById('ldLocN').textContent=L.name+' \u00b7 '+L.lat.toFixed(2)+', '+L.lon.toFixed(2)+' \u00b7 kept in this glass only';
  }
  return true;
 }
