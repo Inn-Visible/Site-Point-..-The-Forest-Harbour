@@ -1295,8 +1295,9 @@ var d=document.createElement('div'); d.id='bsRecall'; d.style.cssText='margin-to
 d.innerHTML='<a href="recall.html" style="color:#7fb2d9;text-decoration:none">the recall bench \u00b7 bassline active recall \u2197</a>';
 f.appendChild(d); })();</script>
 
+
 <script>
-/* ---- the lantern sundial \u00b7 goth cut \u00b7 how bright is it where you are \u00b7 moths by night, butterflies by day ---- */
+/* ---- the lantern sundial \u00b7 goth cut \u00b7 how bright is it where you are ---- */
 (function(){
 var KEYLOC='hive_sundial_loc';
 function R(x){ return x*Math.PI/180; } function Dg(x){ return x*180/Math.PI; }
@@ -1340,23 +1341,9 @@ var PAL={
  day:{top:'#1a2026',mid:'#2a323a',hor:'#4a5058',fog:.35,glass:'#3a4048',flame:'#c98a3a',glow:0,stars:0,wing:'#9a7fb0',sun:'#d8cfc0',rim:'#8f97a3',watch:'#d8cfc0',poem:'sun up \u00b7 the lantern rests, its glass cold'},
  dusk:{top:'#0a0710',mid:'#1c1220',hor:'#3a1a2a',fog:.5,glass:'#160f18',flame:'#c98a3a',glow:.6,stars:.35,wing:'#8f97a3',sun:'#c46a6a',rim:'#5c1620',watch:'#9a7fb0',poem:'the tall flame \u00b7 the moths come home'}};
 var ROM=['VI','VIII','X','XII','II','IIII','VI'];
-function mount(){
- if(document.getElementById('lanternDial')) return true;
-  var host=null, all=document.querySelectorAll('div,section');
- for(var i=0;i<all.length;i++){ var tt=(all[i].textContent||'').slice(0,200);
-  if(/tarot|arcana|the deck|and in the end/i.test(tt)){ host=all[i]; break; } }
- if(!host){ for(var j=0;j<all.length;j++){ if(/the studio/i.test((all[j].textContent||'').slice(0,120))){ host=all[j]; break; } } }
- var st=document.createElement('style');
- st.textContent='@keyframes ldSpin{to{transform:rotate(360deg)}}'
- +'.ldOrb{transform-origin:180px 124px;animation:ldSpin 34s linear infinite}'
- +'.ldOrb.b{animation-duration:47s;animation-direction:reverse}'
- +'.ldOrb.c{animation-duration:61s}'
- +'@keyframes ldFog{from{transform:translateX(-26px)}to{transform:translateX(26px)}}'
- +'.ldFog{animation:ldFog 44s ease-in-out infinite alternate}';
- document.head.appendChild(st);
- var card=document.createElement('section'); card.id='lanternDial';
- card.style.cssText='max-width:520px;margin:30px auto 0;border:1px solid #3a2f3f;outline:1px solid #5c1620;outline-offset:4px;background:#0a0809;padding:16px 14px 12px;font-family:ui-monospace,Consolas,monospace;color:#8f97a3;text-align:center';
- card.innerHTML=
+var card=document.createElement('section'); card.id='lanternDial';
+card.style.cssText='max-width:520px;margin:30px auto 0;border:1px solid #3a2f3f;outline:1px solid #5c1620;outline-offset:4px;background:#0a0809;padding:16px 14px 12px;font-family:ui-monospace,Consolas,monospace;color:#8f97a3;text-align:center';
+card.innerHTML=
  '<div style="font-family:Georgia,serif;font-style:italic;font-size:14px;color:#d8cfc0">the lantern sundial \u00b7 how bright is it where you are</div>'
  +'<div style="font-size:8px;letter-spacing:.35em;color:#7a4a50;margin:5px 0 10px">\u2020 SUNUP \u00b7 DAWN/DUSK \u00b7 SUNDOWN \u00b7 READ FROM INSIDE \u2020</div>'
  +'<svg id="ldSvg" viewBox="0 0 360 240" style="width:100%;display:block">'
@@ -1403,75 +1390,78 @@ function mount(){
  +'<div id="ldTimes" style="margin-top:6px;font-size:9px;letter-spacing:.12em;color:#8f97a3"></div>'
  +'<div style="margin-top:9px"><button id="ldLoc" style="background:none;border:1px solid #3a2f3f;color:#8f97a3;font:9px ui-monospace;letter-spacing:.14em;padding:4px 12px;cursor:pointer">set pines</button> <span id="ldLocN" style="font-size:9px;color:#5c6875"></span></div>'
  +'<div style="margin-top:11px;border-top:1px solid #2a2530;padding-top:7px;font-size:8px;letter-spacing:.32em;color:#7a4a50">\u2020 AND IN THE END \u00b7 LIFE GOES ON \u2020</div>';
- if(host) host.parentNode.insertBefore(card,host);
- else (document.querySelector('main')||document.body).appendChild(card);
- var NS='http://www.w3.org/2000/svg';
- var g=document.getElementById('ldStars');
- for(var i=0;i<16;i++){ var c=document.createElementNS(NS,'circle');
-  c.setAttribute('cx',(16+Math.random()*328).toFixed(0)); c.setAttribute('cy',(6+Math.random()*150).toFixed(0));
-  c.setAttribute('r',(Math.random()<.25?1.3:0.7).toFixed(1)); c.setAttribute('fill','#d8cfc0');
-  c.setAttribute('opacity',(0.15+Math.random()*0.55).toFixed(2)); g.appendChild(c); }
- var tk=document.getElementById('ldTicks');
- for(var h=0;h<7;h++){ var hr=6+h*2, th=R(h/6*180);
-  var x1=180-116*Math.cos(th), y1=190-116*Math.sin(th), x2=180-120*Math.cos(th), y2=190-120*Math.sin(th);
-  var l=document.createElementNS(NS,'line');
-  l.setAttribute('x1',x1);l.setAttribute('y1',y1);l.setAttribute('x2',x2);l.setAttribute('y2',y2);
-  l.setAttribute('stroke','#8f97a3');l.setAttribute('stroke-width','1'); tk.appendChild(l);
-  var t=document.createElementNS(NS,'text');
-  t.setAttribute('x',180-104*Math.cos(th)); t.setAttribute('y',190-104*Math.sin(th)+3);
-  t.setAttribute('font-size','8'); t.setAttribute('fill','#7a4a50'); t.setAttribute('text-anchor','middle');
-  t.setAttribute('font-family','Georgia,serif'); t.textContent=ROM[h]; tk.appendChild(t); }
- var ry=document.getElementById('ldRays');
- for(var k=0;k<8;k++){ var a=R(k*45), ln=document.createElementNS(NS,'line');
-  ln.setAttribute('x1',(Math.cos(a)*8).toFixed(1)); ln.setAttribute('y1',(Math.sin(a)*8).toFixed(1));
-  ln.setAttribute('x2',(Math.cos(a)*12).toFixed(1)); ln.setAttribute('y2',(Math.sin(a)*12).toFixed(1));
-  ln.setAttribute('stroke','#8f97a3'); ln.setAttribute('stroke-width','.8'); ry.appendChild(ln); }
- document.getElementById('ldLoc').onclick=function(){
-  var v=prompt('lat, lon for the lantern\u2019s sky \u00b7 kept only in this glass', loc().lat+', '+loc().lon); if(!v) return;
-  var p=v.split(','); var la=parseFloat(p[0]), lo=parseFloat(p[1]);
-  if(isNaN(la)||isNaN(lo)){ alert('the sky needs two numbers'); return; }
-  setLoc({lat:la,lon:lo,name:'custom pines'}); update(); };
- update(); setInterval(update,60000);
- function update(){
-  var now=new Date(), s=sun(now), T=times(now), cl=cloud(), b=brightPct(s.el,cl);
-  var per= s.el>0.2?'day': s.el<-6?'night': (s.H<0?'dawn':'dusk');
-  var P=PAL[per];
-  document.getElementById('ldS0').setAttribute('stop-color',P.top);
-  document.getElementById('ldS1').setAttribute('stop-color',P.mid);
-  document.getElementById('ldS2').setAttribute('stop-color',P.hor);
-  document.getElementById('ldDay').setAttribute('opacity', per==='day'? (b/100*0.10).toFixed(2):'0');
-  document.getElementById('ldFogR').setAttribute('opacity',P.fog);
-  document.getElementById('ldStars').setAttribute('opacity',P.stars);
-  document.getElementById('ldG0').setAttribute('stop-color',P.flame);
-  document.getElementById('ldGlow').setAttribute('opacity',P.glow);
-  document.getElementById('ldFlame').setAttribute('opacity', per==='day'?0:1);
-  document.getElementById('ldFlame2').setAttribute('opacity', per==='day'?0:.9);
-  document.getElementById('ldGlass').setAttribute('fill',P.glass);
-  ['ldW1','ldW2','ldW3'].forEach(function(id){ document.getElementById(id).setAttribute('fill',P.wing); });
-  var H0=T.H0||90, th=Math.max(0,Math.min(180,90+s.H*(90/H0)));
-  var sx=180-120*Math.cos(R(th)), sy=190-120*Math.sin(R(th));
-  var su=document.getElementById('ldSun');
-  su.setAttribute('cx',sx.toFixed(1)); su.setAttribute('cy',sy.toFixed(1));
-  su.setAttribute('fill', s.el>0?P.sun:'#3a3f47'); su.setAttribute('stroke', s.el>0&&s.el<12?P.rim:(s.el>0?P.rim:'#2a2530');
-  su.setAttribute('opacity', s.el>-8?1:0.35);
-  var rays=document.getElementById('ldRays');
-  rays.setAttribute('transform','translate('+sx.toFixed(1)+','+sy.toFixed(1)+')');
-  rays.setAttribute('opacity', s.el>0? Math.min(.55, s.el/40).toFixed(2):'0');
-  document.getElementById('ldWatch').textContent=per+' \u00b7 '+P.poem;
-  document.getElementById('ldWatch').style.color=P.watch;
-  document.getElementById('ldBar').style.width=b+'%';
-  document.getElementById('ldBright').textContent='brightness \u00b7 '+b+'% \u00b7 sun '+(s.el>=0?'+':'')+s.el.toFixed(0)+'\u00b0'+(cl!=null?(' \u00b7 cloud '+cl+'%'):' \u00b7 sky reads alone');
-  document.getElementById('ldTimes').textContent= T.polar==='day'? 'the sun never sets today \u00b7 no sundown to wait for'
-   : T.polar==='night'? 'the sun never rises today \u00b7 the lantern holds all day'
-   : 'dawn '+fmt(T.dawn)+' \u00b7 sunup '+fmt(T.rise)+' \u00b7 sundown '+fmt(T.set)+' \u00b7 dusk-end '+fmt(T.duskEnd);
-  var L=loc(); document.getElementById('ldLocN').textContent=L.name+' \u00b7 '+L.lat.toFixed(2)+', '+L.lon.toFixed(2)+' \u00b7 kept in this glass only';
- }
- return true;
+document.body.appendChild(card);
+var st=document.createElement('style');
+st.textContent='@keyframes ldSpin{to{transform:rotate(360deg)}}'
+ +'.ldOrb{transform-origin:180px 124px;animation:ldSpin 34s linear infinite}'
+ +'.ldOrb.b{animation-duration:47s;animation-direction:reverse}'
+ +'.ldOrb.c{animation-duration:61s}'
+ +'@keyframes ldFog{from{transform:translateX(-26px)}to{transform:translateX(26px)}}'
+ +'.ldFog{animation:ldFog 44s ease-in-out infinite alternate}';
+document.head.appendChild(st);
+var NS='http://www.w3.org/2000/svg';
+var g=document.getElementById('ldStars');
+for(var i=0;i<16;i++){ var c=document.createElementNS(NS,'circle');
+ c.setAttribute('cx',(16+Math.random()*328).toFixed(0)); c.setAttribute('cy',(6+Math.random()*150).toFixed(0));
+ c.setAttribute('r',(Math.random()<.25?1.3:0.7).toFixed(1)); c.setAttribute('fill','#d8cfc0');
+ c.setAttribute('opacity',(0.15+Math.random()*0.55).toFixed(2)); g.appendChild(c); }
+var tk=document.getElementById('ldTicks');
+for(var h=0;h<7;h++){ var hr=6+h*2, th=R(h/6*180);
+ var x1=180-116*Math.cos(th), y1=190-116*Math.sin(th), x2=180-120*Math.cos(th), y2=190-120*Math.sin(th);
+ var l=document.createElementNS(NS,'line');
+ l.setAttribute('x1',x1);l.setAttribute('y1',y1);l.setAttribute('x2',x2);l.setAttribute('y2',y2);
+ l.setAttribute('stroke','#8f97a3');l.setAttribute('stroke-width','1'); tk.appendChild(l);
+ var t=document.createElementNS(NS,'text');
+ t.setAttribute('x',180-104*Math.cos(th)); t.setAttribute('y',190-104*Math.sin(th)+3);
+ t.setAttribute('font-size','8'); t.setAttribute('fill','#7a4a50'); t.setAttribute('text-anchor','middle');
+ t.setAttribute('font-family','Georgia,serif'); t.textContent=ROM[h]; tk.appendChild(t); }
+var ry=document.getElementById('ldRays');
+for(var k=0;k<8;k++){ var a=R(k*45), ln=document.createElementNS(NS,'line');
+ ln.setAttribute('x1',(Math.cos(a)*8).toFixed(1)); ln.setAttribute('y1',(Math.sin(a)*8).toFixed(1));
+ ln.setAttribute('x2',(Math.cos(a)*12).toFixed(1)); ln.setAttribute('y2',(Math.sin(a)*12).toFixed(1));
+ ln.setAttribute('stroke','#8f97a3'); ln.setAttribute('stroke-width','.8'); ry.appendChild(ln); }
+document.getElementById('ldLoc').onclick=function(){
+ var v=prompt('lat, lon for the lantern\u2019s sky \u00b7 kept only in this glass', loc().lat+', '+loc().lon); if(!v) return;
+ var p=v.split(','); var la=parseFloat(p[0]), lo=parseFloat(p[1]);
+ if(isNaN(la)||isNaN(lo)){ alert('the sky needs two numbers'); return; }
+ setLoc({lat:la,lon:lo,name:'custom pines'}); update(); };
+function update(){
+ var now=new Date(), s=sun(now), T=times(now), cl=cloud(), b=brightPct(s.el,cl);
+ var per= s.el>0.2?'day': s.el<-6?'night': (s.H<0?'dawn':'dusk');
+ var P=PAL[per];
+ document.getElementById('ldS0').setAttribute('stop-color',P.top);
+ document.getElementById('ldS1').setAttribute('stop-color',P.mid);
+ document.getElementById('ldS2').setAttribute('stop-color',P.hor);
+ document.getElementById('ldDay').setAttribute('opacity', per==='day'? (b/100*0.10).toFixed(2):'0');
+ document.getElementById('ldFogR').setAttribute('opacity',P.fog);
+ document.getElementById('ldStars').setAttribute('opacity',P.stars);
+ document.getElementById('ldG0').setAttribute('stop-color',P.flame);
+ document.getElementById('ldGlow').setAttribute('opacity',P.glow);
+ document.getElementById('ldFlame').setAttribute('opacity', per==='day'?0:1);
+ document.getElementById('ldFlame2').setAttribute('opacity', per==='day'?0:.9);
+ document.getElementById('ldGlass').setAttribute('fill',P.glass);
+ ['ldW1','ldW2','ldW3'].forEach(function(id){ document.getElementById(id).setAttribute('fill',P.wing); });
+ var H0=T.H0||90, th=Math.max(0,Math.min(180,90+s.H*(90/H0)));
+ var sx=180-120*Math.cos(R(th)), sy=190-120*Math.sin(R(th));
+ var su=document.getElementById('ldSun');
+ su.setAttribute('cx',sx.toFixed(1)); su.setAttribute('cy',sy.toFixed(1));
+ su.setAttribute('fill', s.el>0?P.sun:'#3a3f47'); su.setAttribute('stroke', s.el>0&&s.el<12?P.rim:(s.el>0?P.rim:'#2a2530'));
+ su.setAttribute('opacity', s.el>-8?1:0.35);
+ var rays=document.getElementById('ldRays');
+ rays.setAttribute('transform','translate('+sx.toFixed(1)+','+sy.toFixed(1)+')');
+ rays.setAttribute('opacity', s.el>0? Math.min(.55, s.el/40).toFixed(2):'0');
+ document.getElementById('ldWatch').textContent=per+' \u00b7 '+P.poem;
+ document.getElementById('ldWatch').style.color=P.watch;
+ document.getElementById('ldBar').style.width=b+'%';
+ document.getElementById('ldBright').textContent='brightness \u00b7 '+b+'% \u00b7 sun '+(s.el>=0?'+':'')+s.el.toFixed(0)+'\u00b0'+(cl!=null?(' \u00b7 cloud '+cl+'%'):' \u00b7 sky reads alone');
+ document.getElementById('ldTimes').textContent= T.polar==='day'? 'the sun never sets today \u00b7 no sundown to wait for'
+  : T.polar==='night'? 'the sun never rises today \u00b7 the lantern holds all day'
+  : 'dawn '+fmt(T.dawn)+' \u00b7 sunup '+fmt(T.rise)+' \u00b7 sundown '+fmt(T.set)+' \u00b7 dusk-end '+fmt(T.duskEnd);
+ var L=loc(); document.getElementById('ldLocN').textContent=L.name+' \u00b7 '+L.lat.toFixed(2)+', '+L.lon.toFixed(2)+' \u00b7 kept in this glass only';
 }
-if(!mount()){ var t=setInterval(function(){ if(mount()) clearInterval(t); },600); setTimeout(function(){ clearInterval(t); },10000); }
+update(); setInterval(update,60000);
 })();
 </script>
-
   
 </body>
 </html>
