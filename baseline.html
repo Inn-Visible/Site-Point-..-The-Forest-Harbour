@@ -1520,7 +1520,7 @@ for(var k=0;k<12;k++){ var a=R(k*30), r1=7, r2=(k%2?10:13);
  ln.setAttribute('x2',(Math.cos(a)*r2).toFixed(1)); ln.setAttribute('y2',(Math.sin(a)*r2).toFixed(1));
  ry.appendChild(ln); }
 document.getElementById('ldLoc').onclick=function(){
- var v=prompt('lat, lon for the lantern\u2019s sky \u00b7 kept only in this glass', loc().lat+', '+loc().lon); if(!v) return;
+ var v=prompt('lat, lon for the lantern\u2019s sky \u00b7 west is negative \u00b7 kept only in this glass', loc().lat+', '+loc().lon); if(!v) return;
  var p=v.split(','); var la=parseFloat(p[0]), lo=parseFloat(p[1]);
  if(isNaN(la)||isNaN(lo)){ alert('the sky needs two numbers'); return; }
  setLoc({lat:la,lon:lo,name:'custom pines'}); update(); };
