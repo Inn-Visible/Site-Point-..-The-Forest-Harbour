@@ -1218,11 +1218,12 @@ function draw(){
   el.appendChild(card);
   setTimeout(function(){ card.classList.add('up'); card.classList.add('lit'); }, 340+n*420);
  });
- setTimeout(function(){
-  document.getElementById('tMeaning').innerHTML=
-   '<span style="color:#6e1a24">the spread speaks \u00b7 '+new Date().toISOString().slice(0,10)+' \u00b7 '+moon()+'</span>';
- }, 340+3*420);
+  setTimeout(witness, 340+3*420);
 }
+function witness(){ var el=document.getElementById('tMeaning'); if(!el) return;
+ var d=new Date(), p=function(n){ return (n<10?'0':'')+n; };
+ el.innerHTML='<span style="color:#6e1a24">the spread speaks \u00b7 '+d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+' \u00b7 '+moon()+'</span>'; }
+setInterval(witness,60000);
 document.getElementById('tDraw').onclick=draw;
 draw();
 })();
