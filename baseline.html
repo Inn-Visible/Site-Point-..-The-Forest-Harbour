@@ -1635,7 +1635,9 @@ st.textContent=
  +'#tunerSidebar,#tunerToggle{background:#0a0710!important;border-color:#241f2b!important;color:#7d7484!important}'
  +'#houseGainSlider{accent-color:var(--acc,#5a6f9a)!important}'
  +'#gainReadout{color:var(--txt,#7787a8)!important}'
- +'#radioOS input[type=range]{accent-color:var(--acc,#5a6f9a)}';
+ +'#radioOS input[type=range]{accent-color:var(--acc,#5a6f9a)}'
+ +'#tapeDeck{border:1px dashed var(--acc,#5a6f9a)!important;background:rgba(10,7,16,.35)!important}'
+ +'#tapeDeck > div:first-child{color:var(--acc,#5a6f9a)!important}';
 document.head.appendChild(st);
 paint(); setInterval(paint,20000);
 addEventListener('hive-schema',function(){ setTimeout(paint,80); });
