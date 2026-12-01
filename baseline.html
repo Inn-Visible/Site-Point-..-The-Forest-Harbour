@@ -1337,7 +1337,7 @@ function brightPct(el,cl){ var b; if(el<=-6)b=0; else if(el<0)b=0.3*(el+6)/6; el
 var PAL={
  night:{top:'#040308',mid:'#090610',hor:'#1c0b10',mist:.16,glow:.9,stars:.9,wing:'#cfc6b8',sun:'#4a4550',sunOp:.18,pool:.5,flame:1,watch:'#e0a33c',poem:'banked embers \u00b7 the lantern keeps the watch'},
  dawn:{top:'#090610',mid:'#1c0d14',hor:'#6e1a24',mist:.4,glow:.6,stars:.3,wing:'#c4a0a0',sun:'#d8c0b0',sunOp:.85,pool:.22,flame:1,watch:'#c47a6a',poem:'first light \u00b7 the lantern yields the sky'},
- day:{top:'#13171c',mid:'#22272d',hor:'#3a4048',mist:.3,glow:0,stars:0,wing:'#8d8496',sun:'#cfc6b8',sunOp:1,pool:.08,flame:0,watch:'#cfc6b8',poem:'sun up \u00b7 the lantern rests, its glass cold'},
+ day:{top:'#0e1218',mid:'#1a2129',hor:'#5a4a33',mist:.22,glow:0,stars:0,wing:'#8d8496',sun:'#cfc6b8',sunOp:1,pool:.08,flame:0,watch:'#cfc6b8',poem:'sun up \u00b7 the lantern rests, its glass cold'},
  dusk:{top:'#090610',mid:'#170f1e',hor:'#4a2136',mist:.42,glow:.65,stars:.35,wing:'#9a8fa8',sun:'#c4a0a0',sunOp:.85,pool:.26,flame:1,watch:'#9a8fa8',poem:'the tall flame \u00b7 the moths come home'}};
 var ROM=['VI','VIII','X','XII','II','IIII','VI'];
 var MOTH='M0,0 C-3,-3 -8,-5 -10,-2 C-11,0 -8,2 -5,2 M-5,2 C-7,3 -7,4 -5,4 M0,0 C-2,2 -6,4 -8,3 M0,0 C3,-3 8,-5 10,-2 C11,0 8,2 5,2 M5,2 C7,3 7,4 5,4 M0,0 C2,2 6,4 8,3 M0,-1 L0,4 M-1,-1 C-2,-3 -4,-4 -5,-4 M-5,-4 L-5.8,-4.6 M-5,-4 L-4.4,-4.9 M1,-1 C2,-3 4,-4 5,-4 M5,-4 L5.8,-4.6 M5,-4 L4.4,-4.9';
@@ -1362,7 +1362,11 @@ card.innerHTML=
  +'<pattern id="ldH" width="5" height="5" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" stroke="#cfc6b8" stroke-width=".5" opacity=".05"/></pattern>'
  +'</defs>'
  +'<rect x="0" y="0" width="360" height="196" fill="url(#ldSkyG)"/>'
- +'<rect id="ldDay" x="0" y="0" width="360" height="196" fill="#cfc6b8" opacity="0"/>'
+ +'<radialGradient id="ldLiftG" gradientUnits="userSpaceOnUse" cx="180" cy="70" r="200"><stop id="ldL0" offset="0" stop-color="#dfe4e6" stop-opacity=".5"/><stop id="ldL1" offset=".55" stop-color="#dfe4e6" stop-opacity=".16"/><stop offset="1" stop-color="#dfe4e6" stop-opacity="0"/></radialGradient>'
+ +'<rect id="ldLift" x="0" y="0" width="360" height="196" fill="url(#ldLiftG)" opacity="0"/>'
+ +'<g id="ldShafts" opacity="0"><path d="M96,0 L132,0 L64,196 L28,196 Z" fill="#cfc6b8" opacity=".5"/><path d="M150,0 L172,0 L104,196 L82,196 Z" fill="#cfc6b8" opacity=".35"/><path d="M210,0 L246,0 L318,196 L282,196 Z" fill="#cfc6b8" opacity=".45"/></g>'
+ +'<g id="ldStrata" class="ldFog" opacity="0"><rect x="-40" y="52" width="440" height="16" rx="8" fill="#12161c" opacity=".8"/><rect x="-40" y="86" width="440" height="12" rx="6" fill="#12161c" opacity=".6"/><rect x="-40" y="120" width="440" height="14" rx="7" fill="#12161c" opacity=".7"/></g>'
+ +'<g id="ldMotes" class="ldFog" opacity="0"></g>'
  +'<g id="ldStars"></g>'
  +'<g id="ldSunG" transform="translate(180,70)" opacity="1">'
  +'<circle r="26" fill="none" stroke="#cfc6b8" stroke-width=".5" opacity=".06"/>'
@@ -1376,7 +1380,8 @@ card.innerHTML=
  +'<g id="ldMist" class="ldFog"><rect x="-30" y="164" width="420" height="7" fill="url(#ldMistG)" opacity=".3"/><rect x="-30" y="174" width="420" height="9" fill="url(#ldMistG)" opacity=".22"/><rect x="-30" y="184" width="420" height="6" fill="url(#ldMistG)" opacity=".3"/></g>'
  +'<path d="M0,190 L0,183 L6,186 L10,178 L15,186 L22,181 L28,187 L34,176 L40,187 L48,182 L54,188 L60,180 L66,188 L74,183 L80,189 L88,177 L95,188 L104,183 L112,189 L120,181 L128,189 L136,184 L144,190 L152,185 L160,190 L168,186 L176,190 L184,186 L192,190 L200,185 L208,190 L216,184 L224,189 L232,181 L240,189 L248,183 L256,188 L264,178 L272,188 L280,182 L288,187 L296,179 L304,187 L312,183 L320,188 L328,180 L336,187 L344,183 L352,188 L360,184 L360,190 Z" fill="#050308"/>'
  +'<path d="M68,184 L70,184 L70,177 L73,177 L73,175 L70,175 L70,170 L68,170 L68,175 L65,175 L65,177 L68,177 Z M290,184 L292,184 L292,177 L295,177 L295,175 L292,175 L292,170 L290,170 L290,175 L287,175 L287,177 L290,177 Z" fill="#050308"/>'
- +'<line x1="30" y1="190" x2="330" y2="190" stroke="#6e1a24" stroke-width=".8" opacity=".8"/>'
+  +'<g id="ldShadows" opacity="0"></g>'
+  +'<line x1="30" y1="190" x2="330" y2="190" stroke="#6e1a24" stroke-width=".8" opacity=".8"/>'
   +'<path d="M26,34 C90,29 150,33 180,37 C210,33 270,29 334,34" fill="none" stroke="#3a3140" stroke-width="2" stroke-linecap="round"/>'
  +'<path d="M26,34 C20,34 18,39 22,41 C25,42.5 28,40 27,37 M334,34 C340,34 342,39 338,41 C335,42.5 332,40 333,37" fill="none" stroke="#3a3140" stroke-width="1.6" stroke-linecap="round"/>'
  +'<line x1="180" y1="39" x2="180" y2="44" stroke="#3a3140" stroke-width="1.2"/>'
@@ -1428,6 +1433,13 @@ for(var i=0;i<18;i++){ var c=document.createElementNS(NS,'circle');
  c.setAttribute('cx',(14+Math.random()*332).toFixed(0)); c.setAttribute('cy',(5+Math.random()*140).toFixed(0));
  c.setAttribute('r',(Math.random()<.2?1.1:0.6).toFixed(1)); c.setAttribute('fill','#cfc6b8');
  c.setAttribute('opacity',(0.1+Math.random()*0.5).toFixed(2)); g.appendChild(c); }
+var mo=document.getElementById('ldMotes');
+for(var mi=0;mi<9;mi++){ var mc=document.createElementNS(NS,'circle');
+ mc.setAttribute('cx',(30+Math.random()*300).toFixed(0)); mc.setAttribute('cy',(40+Math.random()*130).toFixed(0));
+ mc.setAttribute('r',(Math.random()<.3?1.2:0.7).toFixed(1)); mc.setAttribute('fill','#cfc6b8');
+ mc.setAttribute('opacity',(0.2+Math.random()*0.5).toFixed(2)); mo.appendChild(mc); }
+var shg0=document.getElementById('ldShadows');
+[69,291].forEach(function(cx){ var p=document.createElementNS(NS,'path'); p.setAttribute('id','ldSh'+cx); p.setAttribute('fill','#050308'); p.setAttribute('opacity','.5'); shg0.appendChild(p); });
 var tk=document.getElementById('ldTicks');
 for(var h=0;h<7;h++){ var th=R(h/6*180);
  var x1=180-116*Math.cos(th), y1=190-116*Math.sin(th), x2=180-120*Math.cos(th), y2=190-120*Math.sin(th);
@@ -1457,7 +1469,23 @@ function update(){
  document.getElementById('ldS1').setAttribute('stop-color',P.mid);
  document.getElementById('ldS2').setAttribute('stop-color',P.hor);
  document.getElementById('ldMist').setAttribute('opacity',P.mist);
- document.getElementById('ldDay').setAttribute('opacity', (b/100*0.45).toFixed(2));
+ var H0x=T.H0||90, thx=Math.max(0,Math.min(180,90+s.H*(90/H0x)));
+ var sxL=180-120*Math.cos(R(thx)), syL=Math.max(16,190-120*Math.sin(R(thx)));
+ var liftC= s.el>0? (s.el<14? '#e8c9a0':'#dfe4e6') : (per==='night'? '#8a93a8':'#c9a0a0');
+ var lg=document.getElementById('ldLiftG');
+ lg.setAttribute('cx',sxL.toFixed(1)); lg.setAttribute('cy',syL.toFixed(1));
+ document.getElementById('ldL0').setAttribute('stop-color',liftC);
+ document.getElementById('ldL1').setAttribute('stop-color',liftC);
+ document.getElementById('ldLift').setAttribute('opacity',(b/100*0.8).toFixed(2));
+ var shf=document.getElementById('ldShafts');
+ shf.setAttribute('opacity', s.el>8? ((b/100)*(1-(cl!=null?cl:0)/100)*0.22).toFixed(2):'0');
+ shf.setAttribute('transform', s.H>0? 'translate(360,0) scale(-1,1)':'');
+ document.getElementById('ldStrata').setAttribute('opacity', cl!=null? (cl/100*0.55).toFixed(2):'0');
+ document.getElementById('ldMotes').setAttribute('opacity', s.el>0? (b/100*0.6).toFixed(2):'0');
+ document.getElementById('ldShadows').setAttribute('opacity', s.el>2? '1':'0');
+ var slen=Math.min(46, 10/Math.tan(Math.max(0.09,R(s.el)))), dir= s.H<0? 1:-1;
+ [69,291].forEach(function(cx){ var el2=document.getElementById('ldSh'+cx);
+  if(el2) el2.setAttribute('d','M'+(cx-1)+',186 L'+(cx+1)+',186 L'+(cx+1+dir*slen)+',191 L'+(cx-1+dir*slen)+',191 Z'); });
  document.getElementById('ldStars').setAttribute('opacity',P.stars);
  document.getElementById('ldG0').setAttribute('stop-color','#e0a33c');
  document.getElementById('ldGlow').setAttribute('opacity',P.glow);
