@@ -1341,6 +1341,8 @@ var PAL={
  day:{top:'#1a2026',mid:'#2a323a',hor:'#4a5058',fog:.35,glass:'#3a4048',flame:'#c98a3a',glow:0,stars:0,wing:'#9a7fb0',sun:'#d8cfc0',rim:'#8f97a3',watch:'#d8cfc0',poem:'sun up \u00b7 the lantern rests, its glass cold'},
  dusk:{top:'#0a0710',mid:'#1c1220',hor:'#3a1a2a',fog:.5,glass:'#160f18',flame:'#c98a3a',glow:.6,stars:.35,wing:'#8f97a3',sun:'#c46a6a',rim:'#5c1620',watch:'#9a7fb0',poem:'the tall flame \u00b7 the moths come home'}};
 var ROM=['VI','VIII','X','XII','II','IIII','VI'];
+  var MOTH='M0,1 C-2,-2 -7,-5 -10,-3 C-12,-1 -9,2 -6,3 C-8,4 -7,6 -4,6 C-2,6 -1,4 0,3 C1,4 2,6 4,6 C7,6 8,4 6,3 C9,2 12,-1 10,-3 C7,-5 2,-2 0,1 Z M-0.9,0.5 L0.9,0.5 L0.5,6.5 L-0.5,6.5 Z M-0.6,-0.4 L-3.4,-3.2 L-2.9,-3.7 L-0.2,-1 Z M0.6,-0.4 L3.4,-3.2 L2.9,-3.7 L0.2,-1 Z';
+var BUTT='M0,2 C-1,-2 -4,-7 -7,-7 C-9.5,-7 -9.5,-2 -7,0 C-9.5,0 -10.5,3.5 -8,5.5 C-5.5,7.5 -2,5 0,3 C2,5 5.5,7.5 8,5.5 C10.5,3.5 9.5,0 7,0 C9.5,-2 9.5,-7 7,-7 C4,-7 1,-2 0,2 Z M-0.5,1 L0.5,1 L0.4,6.5 L-0.4,6.5 Z M-0.4,-0.6 L-2.2,-3.4 L-1.8,-3.7 L-0.1,-1.1 Z M0.4,-0.6 L2.2,-3.4 L1.8,-3.7 L0.1,-1.1 Z M-2.6,-4.1 a0.8,0.8 0 1,0 0.1,0 Z M2.6,-4.1 a0.8,0.8 0 1,0 0.1,0 Z';
 var card=document.createElement('section'); card.id='lanternDial';
 card.style.cssText='max-width:520px;margin:30px auto 0;border:1px solid #3a2f3f;outline:1px solid #5c1620;outline-offset:4px;background:#0a0809;padding:16px 14px 12px;font-family:ui-monospace,Consolas,monospace;color:#8f97a3;text-align:center';
 card.innerHTML=
@@ -1378,9 +1380,9 @@ card.innerHTML=
  +'<ellipse id="ldFlame2" cx="180" cy="127" rx="1.6" ry="3.4" fill="#f1d078" opacity=".9"/>'
  +'<path d="M164,145 L196,145 L190,152 L170,152 Z" fill="#2a2530" stroke="#8f97a3" stroke-width=".8"/>'
  +'<line x1="180" y1="152" x2="180" y2="157" stroke="#3a2f3f" stroke-width="1.2"/><path d="M180,157 L177,161 L180,165 L183,161 Z" fill="#2a2530" stroke="#8f97a3" stroke-width=".7"/>'
- +'<g class="ldOrb"><path id="ldW1" d="M236,110 C229,104 224,108 226,113 C228,116 233,114 236,110 C239,114 244,116 246,113 C248,108 243,104 236,110 Z M236,110 L236,116" fill="#d8cfc0" opacity=".75"/></g>'
- +'<g class="ldOrb b"><path id="ldW2" d="M124,140 C118,135 114,138 116,142 C118,145 122,143 124,140 C126,143 130,145 132,142 C134,138 130,135 124,140 Z M124,140 L124,145" fill="#d8cfc0" opacity=".6"/></g>'
- +'<g class="ldOrb c"><path id="ldW3" d="M188,172 C183,168 180,170 181,173 C183,176 186,174 188,172 C190,174 193,176 195,173 C196,170 193,168 188,172 Z M188,172 L188,176" fill="#d8cfc0" opacity=".45"/></g>'
+ +'<g class="ldOrb"><path id="ldW1" transform="translate(236,110)" d="'+MOTH+'" fill="#d8cfc0" opacity=".8"/></g>'
+ +'<g class="ldOrb b"><path id="ldW2" transform="translate(124,140) scale(.85)" d="'+MOTH+'" fill="#d8cfc0" opacity=".62"/></g>'
+ +'<g class="ldOrb c"><path id="ldW3" transform="translate(188,172) scale(.7)" d="'+MOTH+'" fill="#d8cfc0" opacity=".48"/></g>'
  +'<ellipse cx="180" cy="212" rx="52" ry="6" fill="#000" opacity=".5"/>'
  +'<rect x="0" y="0" width="360" height="240" fill="url(#ldVig)" pointer-events="none"/>'
  +'</svg>'
@@ -1390,7 +1392,11 @@ card.innerHTML=
  +'<div id="ldTimes" style="margin-top:6px;font-size:9px;letter-spacing:.12em;color:#8f97a3"></div>'
  +'<div style="margin-top:9px"><button id="ldLoc" style="background:none;border:1px solid #3a2f3f;color:#8f97a3;font:9px ui-monospace;letter-spacing:.14em;padding:4px 12px;cursor:pointer">set pines</button> <span id="ldLocN" style="font-size:9px;color:#5c6875"></span></div>'
  +'<div style="margin-top:11px;border-top:1px solid #2a2530;padding-top:7px;font-size:8px;letter-spacing:.32em;color:#7a4a50">\u2020 AND IN THE END \u00b7 LIFE GOES ON \u2020</div>';
-document.body.appendChild(card);
+var host=null, all=document.querySelectorAll('div,section');
+for(var qi=0;qi<all.length;qi++){ var qt=(all[qi].textContent||'').slice(0,200);
+ if(/the spread|three cards|tarot|arcana/i.test(qt)){ host=all[qi]; break; } }
+if(host) host.parentNode.insertBefore(card, host);
+ else document.body.appendChild(card);
 var st=document.createElement('style');
 st.textContent='@keyframes ldSpin{to{transform:rotate(360deg)}}'
  +'.ldOrb{transform-origin:180px 124px;animation:ldSpin 34s linear infinite}'
@@ -1440,7 +1446,8 @@ function update(){
  document.getElementById('ldFlame').setAttribute('opacity', per==='day'?0:1);
  document.getElementById('ldFlame2').setAttribute('opacity', per==='day'?0:.9);
  document.getElementById('ldGlass').setAttribute('fill',P.glass);
- ['ldW1','ldW2','ldW3'].forEach(function(id){ document.getElementById(id).setAttribute('fill',P.wing); });
+ var WD= per==='day'? BUTT : MOTH;
+ ['ldW1','ldW2','ldW3'].forEach(function(id){ var w=document.getElementById(id); w.setAttribute('fill',P.wing); w.setAttribute('d',WD); });
  var H0=T.H0||90, th=Math.max(0,Math.min(180,90+s.H*(90/H0)));
  var sx=180-120*Math.cos(R(th)), sy=190-120*Math.sin(R(th));
  var su=document.getElementById('ldSun');
