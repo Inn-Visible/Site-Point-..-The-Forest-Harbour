@@ -1342,8 +1342,10 @@ var PAL={
 var ROM=['VI','VIII','X','XII','II','IIII','VI'];
 function mount(){
  if(document.getElementById('lanternDial')) return true;
- var host=null, all=document.querySelectorAll('div,section');
- for(var i=0;i<all.length;i++){ if(/the studio/i.test((all[i].textContent||'').slice(0,120))){ host=all[i]; break; } }
+  var host=null, all=document.querySelectorAll('div,section');
+ for(var i=0;i<all.length;i++){ var tt=(all[i].textContent||'').slice(0,200);
+  if(/tarot|arcana|the deck|and in the end/i.test(tt)){ host=all[i]; break; } }
+ if(!host){ for(var j=0;j<all.length;j++){ if(/the studio/i.test((all[j].textContent||'').slice(0,120))){ host=all[j]; break; } } }
  var st=document.createElement('style');
  st.textContent='@keyframes ldSpin{to{transform:rotate(360deg)}}'
  +'.ldOrb{transform-origin:180px 124px;animation:ldSpin 34s linear infinite}'
