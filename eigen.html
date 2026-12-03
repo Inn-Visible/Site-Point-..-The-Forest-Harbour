@@ -490,10 +490,23 @@ requestAnimationFrame(frame);
       return;
     }
 
-    window.showDirectoryPicker({mode:'readwrite'}).then(function(h){
+        window.showDirectoryPicker({mode:'readwrite'}).then(function(h){
       archiveDir=h;
-      document.getElementById('shStoreStatus').textContent=
-        'device archive connected for this session · imported books are copied there and into the browser pocket';
+      var st=document.getElementById('shStoreStatus');
+      st.textContent='device archive connected \u00b7 sweeping the folder \u2026';
+      var n=0, bytes=0, refused=0;
+      function finish(){ st.textContent='device archive connected \u00b7 swept '+n+' book'+(n===1?'':'s')+' \u00b7 '+(bytes/1048576).toFixed(1)+' MB into the pocket'+(refused?(' \u00b7 '+refused+' refused by quota'):''); list(); }
+      function putBook(f,next){ bytes+=f.size;
+        tx('readwrite',function(s){ return s.put({id:Date.now()+Math.floor(Math.random()*100000)+n,name:f.name,type:f.type||'application/octet-stream',size:f.size,date:new Date().toISOString().slice(0,10),blob:f}); })
+         .then(function(){ n++; next(); }).catch(function(){ refused++; next(); }); }
+      if(h.values){ var it=h.values();
+        (function step(){ it.next().then(function(v){
+          if(!v||v.done){ finish(); return; }
+          var ent=v.value;
+          if(ent&&ent[1]&&ent[1].kind==='file'){ ent[1].getFile().then(function(f){ putBook(f,step); }).catch(function(){ step(); }); }
+          else step();
+        }).catch(function(){ finish(); }); })();
+      } else finish();
     }).catch(function(e){
       if(e.name!=='AbortError')
         document.getElementById('shStoreStatus').textContent=
