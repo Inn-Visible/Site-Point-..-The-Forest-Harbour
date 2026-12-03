@@ -1210,5 +1210,38 @@ setTimeout(function(){
 })();
 </script>
 
+<script>
+/* ---- the ferryman's hand \u00b7 carries books aloud \u00b7 witnesses every refusal ---- */
+(function(){
+ function mount(){
+  if(document.getElementById('ferryHand')) return true;
+  var anchor=document.getElementById('shStoreStatus')||document.getElementById('shList');
+  if(!anchor) return false;
+  var wrap=document.createElement('div'); wrap.id='ferryHand';
+  wrap.style.cssText='margin:10px 0;text-align:center';
+  wrap.innerHTML='<button id="fhBtn" style="background:none;border:1px solid #7fb2d9;color:#7fb2d9;font:10px ui-monospace,Consolas,monospace;letter-spacing:.15em;padding:7px 14px;cursor:pointer">\u2913 carry books \u00b7 witnessed</button> <input id="fhIn" type="file" multiple style="display:none">';
+  anchor.parentNode.insertBefore(wrap, anchor);
+  wrap.querySelector('#fhBtn').onclick=function(){ wrap.querySelector('#fhIn').click(); };
+  wrap.querySelector('#fhIn').onchange=function(){
+   var fs=this.files, N=fs.length, ok=0, bad=[], MB=0;
+   var st=document.getElementById('shStoreStatus');
+   function say(m){ if(st) st.textContent=m; }
+   if(!N){ say('the picker handed zero files \u00b7 the glass refused the selection'); return; }
+   var i=0;
+   (function next(){
+    if(i>=N){ say('carried '+ok+' of '+N+' \u00b7 '+(MB/1048576).toFixed(1)+' MB into the pocket'+(bad.length?(' \u00b7 refused: '+bad.join(', ')):'')); return; }
+    var f=fs[i]; say('carrying '+(i+1)+' of '+N+' \u00b7 '+f.name+' \u00b7 '+(f.size/1048576).toFixed(1)+' MB');
+    var hand=window.hiveShelfAdd? window.hiveShelfAdd(f) : Promise.reject(new Error('no shared hand'));
+    Promise.resolve(hand).then(function(){ ok++; MB+=f.size; i++; next(); })
+     .catch(function(e){ bad.push(f.name+'('+(e&&e.name||'err')+')'); i++; next(); });
+   })();
+   this.value='';
+  };
+  return true;
+ }
+ if(!mount()){ var t=setInterval(function(){ if(mount()) clearInterval(t); },700); setTimeout(function(){ clearInterval(t); },12000); }
+})();
+</script>
+  
 </body>
 </html>
