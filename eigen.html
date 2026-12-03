@@ -481,8 +481,8 @@ requestAnimationFrame(frame);
   if(f&&f.parentNode) f.parentNode.insertBefore(sec,f);
   else document.body.appendChild(sec);
 
-  var DB=null, archiveDir=null;
-
+    var DB=null, archiveDir=null;
+  if(navigator.storage&&navigator.storage.persist){ navigator.storage.persist().then(function(ok){ var s=document.getElementById('shStoreStatus'); if(s&&ok) s.textContent='persistent storage granted \u00b7 the cellar will not be evicted'; }); }
   document.getElementById('shFolder').onclick=function(){
     if(!window.showDirectoryPicker){
       document.getElementById('shStoreStatus').textContent=
