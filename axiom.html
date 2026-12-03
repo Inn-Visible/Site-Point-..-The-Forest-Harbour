@@ -745,14 +745,10 @@ function hook(){
   if(window.vaultUnlock&&!window.__hvU){ window.__hvU=1;
     var OU=window.vaultUnlock;
     window.vaultUnlock=function(p){ show('the key turns \u00b7');
-      return OU.call(window,p).then(function(ok){ setMsg('the vault opens \u00b7 leaves waking'); return ok; },
+      return OU.call(window,p).then(function(ok){ setMsg('the vault opens \u00b7 leaves waking'); setTimeout(hide,350); return ok; },
         function(e){ hide(); throw e; }); }; }
-  if(window.vaultDecrypt&&!window.__hvD){ window.__hvD=1;
-    var OD=window.vaultDecrypt;
-    window.vaultDecrypt=function(s){ pending++; show('decrypting \u00b7 the tunnel walks');
-      var pr=OD.call(window,s);
-      pr.then(function(r){ tickDown(); return r; }, function(e){ tickDown(); throw e; });
-      return pr; }; }
+  /* Archive previews can decrypt many notes in succession. Keep the full-screen
+     veil for an explicit unlock only; ordinary note reads stay in the page. */
 }
 setInterval(hook,500); setTimeout(hook,300);
 document.addEventListener('click',function(e){
@@ -2221,7 +2217,7 @@ window.hexVeil={show:show,hide:hide};
       var wrap=document.createElement('div');
       wrap.style.cssText='display:none;border-top:1px dashed #223041;margin-top:6px';
       var moved=[];
-      for(var c2=hi+2;c2<el.children.length;c2++){ moved.push(el.children[c2]); });
+      for(var c2=hi+2;c2<el.children.length;c2++){ moved.push(el.children[c2]); }
       moved.forEach(function(m){ wrap.appendChild(m); });
       el.appendChild(wrap);
       var caret=document.createElement('span');
@@ -2442,107 +2438,9 @@ setTimeout(function(){ if(seatFr()){ try{ window.location.reload(); }catch(er){}
 })();
 </script>
 
-<script>
-/* ---- the vault stays unlocked v3 \u00b7 never touches a door without a key ---- */
-(function(){
-var localStorage=sessionStorage; /* the key lives only as long as this tab \u00b7 the night watch scrubs localStorage, not here */
-var FLAG='hive_xeno_unlocked', KEYK='hive_vault_key';
-  var cool=0, attempt=null;
-  function lt(el){ return (el.textContent||'').trim(); }
-  function tapEl(el){
-    var r=el.getBoundingClientRect();
-    var o={bubbles:true,cancelable:true,view:window,clientX:r.left+4,clientY:r.top+4};
-    try{ el.dispatchEvent(new PointerEvent('pointerdown',o)); }catch(e){}
-    try{ el.dispatchEvent(new MouseEvent('mousedown',o)); }catch(e){}
-    try{ el.dispatchEvent(new PointerEvent('pointerup',o)); }catch(e){}
-    try{ el.dispatchEvent(new MouseEvent('mouseup',o)); }catch(e){}
-    try{ el.dispatchEvent(new MouseEvent('click',o)); }catch(e){}
-    try{ el.click(); }catch(e){}
-  }
-  function findLeaf(txt){ var n=document.querySelectorAll('button,a');
-    for(var i=0;i<n.length;i++){ if(lt(n[i])===txt) return n[i]; } return null; }
-  function keyInput(){ var n=document.querySelectorAll('input');
-    for(var i=0;i<n.length;i++){ var ph=(n[i].getAttribute('placeholder')||'').toLowerCase();
-      if(ph.indexOf('house password')>-1 || n[i].type==='password') return n[i]; } return null; }
-  document.addEventListener('click',function(e){
-    var t=e.target; if(!t) return; var tx=lt(t);
-  if(tx==='unlock'&&e.isTrusted){ try{ localStorage.setItem(FLAG,'1'); }catch(err){}
-var inp=keyInput(); if(inp&&inp.value){ try{ localStorage.setItem(KEYK,inp.value); }catch(err){} }
-cool=0; attempt=null; }
-    if(tx==='not now'){ cool=Date.now()+15000; attempt=null; }
-    if(tx==='wipe'){ cool=0; attempt=null; try{ localStorage.setItem(FLAG,'0'); localStorage.removeItem(KEYK); }catch(err){} }
-  },true);
- function watch(){
-if(Date.now()<cool) return;
-if(window.vaultIsOpen&&window.vaultIsOpen()){ attempt=null; return; }
-var mm=document.getElementById('vaultModal');
-if(!mm||mm.style.display!=='flex'){ attempt=null; return; }
-var on=false, key=null;
-    try{ on=localStorage.getItem(FLAG)==='1'; key=localStorage.getItem(KEYK); }catch(e){}
-    if(!on||!key) return;
-    var inp=keyInput();
-    if(!inp){
-      var shut=findLeaf('unlock the bench');
-      if(!shut){ attempt=null; return; }
-      if(!attempt){ attempt={t:Date.now(),filled:false}; tapEl(shut); }
-      else if(Date.now()-attempt.t>4000){ attempt=null; }
-      return;
-    }
-    if(!attempt) attempt={t:Date.now(),filled:false};
-    if(!attempt.filled){ attempt.filled=true;
-      if(inp.value!==key){ inp.value=key;
-        try{ inp.dispatchEvent(new Event('input',{bubbles:true})); }catch(e){}
-        try{ inp.dispatchEvent(new Event('change',{bubbles:true})); }catch(e){} }
-      var u=findLeaf('unlock'); if(u) tapEl(u); }
-    else if(Date.now()-attempt.t>900){
-      var nn=findLeaf('not now'); if(nn) tapEl(nn);
-      try{ localStorage.removeItem(KEYK); }catch(e){}
-      cool=Date.now()+120000; attempt=null; }
-  }
-  setInterval(watch,1000); setTimeout(watch,600);
-})();
-</script>
+<!-- Removed conflicting vault automation: manual unlock is authoritative. -->
 
-<script>
-/* ---- the night watch \u00b7 lock only \u00b7 the vault keeps its own unlock ---- */
-(function(){
-  try{ localStorage.removeItem('hive_vault_key'); localStorage.setItem('hive_xeno_unlocked','0'); }catch(e){}
-  setInterval(function(){ try{ localStorage.setItem('hive_xeno_unlocked','0'); localStorage.removeItem('hive_vault_key'); }catch(e){} },800);
-  function lt(el){ return (el.textContent||'').trim(); }
-  function vis(el){ return !!(el && el.offsetParent!==null); }
-  function tapEl(el){ if(!el) return;
-    var r=el.getBoundingClientRect();
-    var o={bubbles:true,cancelable:true,view:window,clientX:r.left+4,clientY:r.top+4};
-    try{ el.dispatchEvent(new PointerEvent('pointerdown',o)); }catch(e){}
-    try{ el.dispatchEvent(new MouseEvent('mousedown',o)); }catch(e){}
-    try{ el.dispatchEvent(new PointerEvent('pointerup',o)); }catch(e){}
-    try{ el.dispatchEvent(new MouseEvent('mouseup',o)); }catch(e){}
-    try{ el.dispatchEvent(new MouseEvent('click',o)); }catch(e){}
-    try{ el.click(); }catch(e){} }
-  function findLeaf(txt){ var n=document.querySelectorAll('button,a');
-    for(var i=0;i<n.length;i++){ if(lt(n[i])===txt && vis(n[i])) return n[i]; } return null; }
-  function benchOpen(){ var tas=document.querySelectorAll('textarea');
-    for(var i=0;i<tas.length;i++){ var ph=tas[i].getAttribute('placeholder')||'';
-      if(ph.indexOf('drafts persist')>-1 && vis(tas[i])) return true; } return false; }
-  var btn=null;
-  function mount(){ if(btn&&btn.parentNode) return;
-    var schema=null, as=document.querySelectorAll('a,span,button');
-    for(var i=0;i<as.length;i++){ if(lt(as[i])==='schema'){ schema=as[i]; break; } }
-    if(!schema||!schema.parentNode) return;
-    btn=document.createElement('button');
-    btn.style.cssText='background:none;border:1px solid #e5735a;color:#e5735a;font:10px ui-monospace,Consolas,monospace;letter-spacing:.15em;padding:3px 8px;cursor:pointer;margin-right:6px';
-    btn.textContent='lock';
-    btn.title='shut the bench';
-    btn.addEventListener('click',function(e){ e.stopPropagation();
-      tapEl(findLeaf('gis')||findLeaf('cad'));
-      setTimeout(function(){ tapEl(findLeaf('workbench')); },260); },true);
-    schema.parentNode.insertBefore(btn,schema); }
-  function paint(){ if(!btn||!btn.parentNode) return;
-    btn.style.display = benchOpen() ? '' : 'none'; }
-  setInterval(function(){ mount(); paint(); },1200);
-  setTimeout(function(){ mount(); paint(); },500);
-})();
-</script>
+<!-- Removed conflicting vault automation: manual unlock is authoritative. -->
 
 <script>
 (function(){
@@ -2848,67 +2746,7 @@ setTimeout(fit,300); setTimeout(fit,1200);
 })();
 </script>
 
-<script>
-/* ==== the steward v4 \u00b7 one hand on the keys \u00b7 blinds the ghost steward, un-breaks the back ==== */
-(function(){
-/* the old ghost listens for doors named exactly "unlock" \u00b7 rename the door and it goes deaf */
-function blind(){
-  var g=document.getElementById('vaultGo');
-  if(g&&g.textContent.trim()==='unlock'){ g.textContent='unlock \u2713'; }
-}
-blind(); setInterval(blind,1200);
-/* our own ears \u00b7 id-based \u00b7 trusted hands only \u00b7 memory lives in sessionStorage (the night watch scrubs localStorage, not here) */
-var SFLAG='hive_v4_open', SKEY='hive_v4_key';
-document.addEventListener('click',function(e){
-  if(!e.isTrusted) return;
-  var t=e.target; if(!t||!t.id) return;
-  if(t.id==='vaultGo'){
-    try{ sessionStorage.setItem(SFLAG,'1');
-      var p=document.getElementById('vaultPass'); if(p&&p.value) sessionStorage.setItem(SKEY,p.value); }catch(err){}
-  }
-  if(t.id==='vaultNo'){ try{ sessionStorage.removeItem(SFLAG); }catch(err){} }
-},true);
-function modalOpen(){ var m=document.getElementById('vaultModal'); return !!(m&&m.style.display==='flex'); }
-var attempt=null;
-setInterval(function(){
-  try{
-    if(sessionStorage.getItem(SFLAG)!=='1') return;
-    var key=sessionStorage.getItem(SKEY); if(!key) return;
-    if(window.vaultIsOpen&&window.vaultIsOpen()){ attempt=null; return; }   /* already open \u00b7 stand down */
-    if(!modalOpen()){ attempt=null; return; }                              /* no visible door \u00b7 never ghost */
-    var inp=document.getElementById('vaultPass'); if(!inp) return;
-    if(!attempt){ attempt={t:Date.now()};
-      if(inp.value!==key){ inp.value=key;
-        try{ inp.dispatchEvent(new Event('input',{bubbles:true})); }catch(e){}
-        try{ inp.dispatchEvent(new Event('change',{bubbles:true})); }catch(e){} }
-      var g=document.getElementById('vaultGo'); if(g) g.click();
-    } else if(Date.now()-attempt.t>4000){ attempt=null;
-      sessionStorage.removeItem(SFLAG); sessionStorage.removeItem(SKEY); }
-  }catch(e){}
-},1000);
-/* the back button \u00b7 swap the reloading hand for a walking hand */
-function tapLeaf(name){
-  var tabs=document.querySelectorAll('body *');
-  for(var j=0;j<tabs.length;j++){ var el=tabs[j];
-    if(el.children.length===0&&(el.textContent||'').trim()===name){
-      try{ el.click(); }catch(e){}
-      return true; } }
-  return false; }
-function seatFr(){ var f=document.querySelectorAll('iframe');
-  for(var i=0;i<f.length;i++){ if(f[i].parentNode&&f[i].parentNode.id==='gemSeated') return f[i]; } return null; }
-setInterval(function(){
-  var f=seatFr(); if(!f) return; var doc=null;
-  try{ doc=f.contentDocument; }catch(e){} if(!doc) return;
-  var strip=doc.getElementById('vaultStrip'); if(!strip) return;
-  var bk=strip.querySelector('button'); if(!bk||bk.getAttribute('data-v4')) return;
-  var nb=bk.cloneNode(true); nb.setAttribute('data-v4','1');   /* clone = the old reloading listeners die with the original */
-  bk.parentNode.insertBefore(nb,bk); bk.remove();
-  nb.addEventListener('click',function(e){ e.stopPropagation(); e.preventDefault();
-    tapLeaf('workbench');
-    setTimeout(function(){ if(seatFr()) tapLeaf('workbench'); },350); },true);   /* knock twice, never reload */
-},900);
-})();
-</script>
+<!-- Removed conflicting vault automation: manual unlock is authoritative. -->
 
 <script>
 /* ==== back, bulletproof \u00b7 visible-only taps \u00b7 verifies the walk \u00b7 reports its own path ==== */
