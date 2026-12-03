@@ -460,84 +460,277 @@ requestAnimationFrame(frame);
 <script src="sig.js" defer></script>
 
 
-  <script>
+
+<script>
 (function(){
   var sec=document.createElement('section');
   sec.style.cssText='max-width:900px;margin:30px auto;border:1px solid #223041;background:#0e141b;padding:16px;font-family:ui-monospace,Consolas,monospace';
-  sec.innerHTML='<div style="text-align:center;font-family:Georgia,serif;font-style:italic;color:#93a1b0;font-size:13px;margin-bottom:4px">the shelf \u00b7 your books, your glass</div>'
-   +'<div style="text-align:center;font-size:9px;color:#5c6875;letter-spacing:.2em;margin-bottom:12px">PDFS & FILES \u00b7 IN THIS BROWSER \u00b7 BEHIND THE LOCK \u00b7 NO CLOUD</div>'
-   +'<div style="text-align:center;margin-bottom:12px"><button id="shAdd" style="background:none;border:1px solid #d9a83a;color:#d9a83a;font:10px ui-monospace;letter-spacing:.15em;padding:7px 14px;cursor:pointer">+ book</button> <button id="shWipe" style="background:none;border:1px solid #c8452c;color:#c8452c;font:10px ui-monospace;letter-spacing:.15em;padding:7px 14px;cursor:pointer">burn all</button><input id="shIn" type="file" multiple style="display:none"></div>'
-   +'<div id="shList" style="font-size:11px;color:#93a1b0"></div>';
-  var f=document.querySelector('footer'); if(f&&f.parentNode) f.parentNode.insertBefore(sec,f); else document.body.appendChild(sec);
-  var DB=null;
-  function db(){ return new Promise(function(res,rej){
-    if(DB) return res(DB);
-    var rq=indexedDB.open('hive-shelf',1);
-    rq.onupgradeneeded=function(){ var d=rq.result; if(!d.objectStoreNames.contains('books')) d.createObjectStore('books',{keyPath:'id'}); };
-    rq.onsuccess=function(){ DB=rq.result; res(DB); };
-    rq.onerror=function(){ rej(rq.error); };
-  }); }
-  function tx(mode,fn){ return db().then(function(d){ return new Promise(function(res,rej){
-    var t=d.transaction('books',mode), s=t.objectStore('books'), r=fn(s);
-    t.oncomplete=function(){ res(r&&r.result!==undefined?r.result:r); };
-    t.onerror=function(){ rej(t.error); };
-  }); }); }
-  function get(id){ return tx('readonly',function(s){ return s.get(id); }); }
-  function fmtSize(n){ return n>1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB'; }
-  function clean(s){ return String(s).replace(/[<>&"]/g,''); }
 
-    function reader(r){
-    var old=document.getElementById('shRead'); if(old) old.remove();
-    var ov=document.createElement('div'); ov.id='shRead';
+  sec.innerHTML=
+    '<div style="text-align:center;font-family:Georgia,serif;font-style:italic;color:#93a1b0;font-size:13px;margin-bottom:4px">the shelf · your books, your glass</div>'
+   +'<div style="text-align:center;font-size:9px;color:#5c6875;letter-spacing:.2em;margin-bottom:12px">LOCAL COPIES · THIS BROWSER (INDEXEDDB) · IMPORT FROM YOUR DEVICE · NO CLOUD</div>'
+   +'<div style="text-align:center;margin-bottom:12px">'
+   +'<button id="shAdd" style="background:none;border:1px solid #d9a83a;color:#d9a83a;font:10px ui-monospace;padding:7px 14px;cursor:pointer">+ book</button> '
+   +'<button id="shFolder" style="background:none;border:1px solid #7fb2d9;color:#7fb2d9;font:10px ui-monospace;padding:7px 14px;cursor:pointer">device folder</button> '
+   +'<button id="shWipe" style="background:none;border:1px solid #c8452c;color:#c8452c;font:10px ui-monospace;padding:7px 14px;cursor:pointer">burn all</button>'
+   +'<input id="shIn" type="file" multiple style="display:none"></div>'
+   +'<div id="shStoreStatus" style="text-align:center;font-size:9px;color:#5c6875;margin:0 0 9px">checking local storage…</div>'
+   +'<div id="shList" style="font-size:11px;color:#93a1b0"></div>';
+
+  var f=document.querySelector('footer');
+  if(f&&f.parentNode) f.parentNode.insertBefore(sec,f);
+  else document.body.appendChild(sec);
+
+  var DB=null, archiveDir=null;
+
+  document.getElementById('shFolder').onclick=function(){
+    if(!window.showDirectoryPicker){
+      document.getElementById('shStoreStatus').textContent=
+        'folder picker unavailable · save PDFs to Downloads, then + book';
+      return;
+    }
+
+    window.showDirectoryPicker({mode:'readwrite'}).then(function(h){
+      archiveDir=h;
+      document.getElementById('shStoreStatus').textContent=
+        'device archive connected for this session · imported books are copied there and into the browser pocket';
+    }).catch(function(e){
+      if(e.name!=='AbortError')
+        document.getElementById('shStoreStatus').textContent=
+          'device folder not connected · '+e.message;
+    });
+  };
+
+  function db(){
+    return new Promise(function(res,rej){
+      if(DB) return res(DB);
+      var rq=indexedDB.open('hive-shelf',1);
+      rq.onupgradeneeded=function(){
+        var d=rq.result;
+        if(!d.objectStoreNames.contains('books'))
+          d.createObjectStore('books',{keyPath:'id'});
+      };
+      rq.onsuccess=function(){DB=rq.result;res(DB);};
+      rq.onerror=function(){rej(rq.error);};
+    });
+  }
+
+  function tx(mode,fn){
+    return db().then(function(d){
+      return new Promise(function(res,rej){
+        var t=d.transaction('books',mode);
+        var s=t.objectStore('books');
+        var r=fn(s);
+        t.oncomplete=function(){
+          res(r&&r.result!==undefined?r.result:r);
+        };
+        t.onerror=function(){rej(t.error);};
+      });
+    });
+  }
+
+  function get(id){
+    return tx('readonly',function(s){return s.get(id);});
+  }
+
+  function fmtSize(n){
+    return n>1048576
+      ?(n/1048576).toFixed(1)+' MB'
+      :Math.max(1,Math.round(n/1024))+' KB';
+  }
+
+  function clean(s){
+    return String(s).replace(/[<>&"]/g,'');
+  }
+
+  function reader(r){
+    var old=document.getElementById('shRead');
+    if(old) old.remove();
+
+    var ov=document.createElement('div');
+    ov.id='shRead';
     ov.style.cssText='position:fixed;inset:0;z-index:1200;background:rgba(4,6,10,.92);display:flex;flex-direction:column';
-    var bar=document.createElement('div'); bar.style.cssText='display:flex;gap:10px;align-items:center;padding:8px 12px;font:10px ui-monospace,Consolas,monospace;color:#93a1b0';
-    var ti=document.createElement('span'); ti.style.cssText='flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap'; ti.textContent=r.name; bar.appendChild(ti);
-    var nb=document.createElement('button'); nb.textContent='new tab'; nb.style.cssText='background:none;border:1px solid #223041;color:#93a1b0;font:inherit;padding:4px 10px;cursor:pointer';
-    var xb=document.createElement('button'); xb.textContent='close \u2715'; xb.style.cssText='background:none;border:1px solid #c8452c;color:#c8452c;font:inherit;padding:4px 10px;cursor:pointer';
-    bar.appendChild(nb); bar.appendChild(xb); ov.appendChild(bar);
-    var u=URL.createObjectURL(new Blob([r.blob],{type:r.type&&r.type!=='application/octet-stream'?r.type:'application/pdf'}));
-    var fr=document.createElement('iframe'); fr.style.cssText='flex:1;width:100%;border:none;background:#0e141b'; fr.src=u;
+
+    var bar=document.createElement('div');
+    bar.style.cssText='display:flex;gap:10px;align-items:center;padding:8px 12px;font:10px ui-monospace;color:#93a1b0';
+
+    var ti=document.createElement('span');
+    ti.style.cssText='flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap';
+    ti.textContent=r.name;
+    bar.appendChild(ti);
+
+    var nb=document.createElement('button');
+    nb.textContent='new tab';
+    nb.style.cssText='background:none;border:1px solid #223041;color:#93a1b0;padding:4px 10px;cursor:pointer';
+
+    var xb=document.createElement('button');
+    xb.textContent='close ✕';
+    xb.style.cssText='background:none;border:1px solid #c8452c;color:#c8452c;padding:4px 10px;cursor:pointer';
+
+    bar.appendChild(nb);
+    bar.appendChild(xb);
+    ov.appendChild(bar);
+
+    var u=URL.createObjectURL(new Blob([r.blob],{
+      type:r.type&&r.type!=='application/octet-stream'
+        ?r.type:'application/pdf'
+    }));
+
+    var fr=document.createElement('iframe');
+    fr.style.cssText='flex:1;width:100%;border:none;background:#0e141b';
+    fr.src=u;
     ov.appendChild(fr);
-    xb.onclick=function(){ ov.remove(); setTimeout(function(){ URL.revokeObjectURL(u); },1000); };
-    nb.onclick=function(){ window.open(u,'_blank'); };
+
+    xb.onclick=function(){
+      ov.remove();
+      setTimeout(function(){URL.revokeObjectURL(u);},1000);
+    };
+
+    nb.onclick=function(){window.open(u,'_blank');};
     document.body.appendChild(ov);
   }
+
   function list(){
-    tx('readonly',function(s){ return s.getAll(); }).then(function(rows){
-      rows.sort(function(a,b){ return (b.date||'').localeCompare(a.date||''); });
+    tx('readonly',function(s){return s.getAll();}).then(function(rows){
+      rows.sort(function(a,b){
+        return (b.date||'').localeCompare(a.date||'');
+      });
+
       var el=document.getElementById('shList');
-      if(!rows.length){ el.innerHTML='<div style="text-align:center;color:#5c6875;font-style:italic">the shelf is empty \u00b7 + book to shelve something</div>'; return; }
+
+      if(!rows.length){
+        el.innerHTML='<div style="text-align:center;color:#5c6875;font-style:italic">the shelf is empty · + book to shelve something</div>';
+        return;
+      }
+
       el.innerHTML=rows.map(function(r){
         return '<div style="display:flex;gap:10px;align-items:center;border:1px solid #223041;padding:8px 10px;margin-bottom:6px;flex-wrap:wrap">'
-          +'<span style="flex:1;min-width:140px;color:#e8e4d8">'+clean(r.name)+'</span>'
-          +'<span style="color:#5c6875;font-size:9px">'+fmtSize(r.size)+' \u00b7 '+(r.date||'')+'</span>'
-          +'<button data-r="'+r.id+'" style="background:none;border:1px solid #3f7fc1;color:#3f7fc1;font:10px ui-monospace;padding:3px 9px;cursor:pointer">read</button>'
-          +'<button data-o="'+r.id+'" style="background:none;border:1px solid #223041;color:#93a1b0;font:10px ui-monospace;padding:3px 9px;cursor:pointer">out</button>'
-          +'<button data-b="'+r.id+'" style="background:none;border:1px solid #c8452c;color:#c8452c;font:10px ui-monospace;padding:3px 9px;cursor:pointer">burn</button></div>';
+        +'<span style="flex:1;min-width:140px;color:#e8e4d8">'+clean(r.name)+'</span>'
+        +'<span style="color:#5c6875;font-size:9px">'+fmtSize(r.size)+' · '+(r.date||'')+'</span>'
+        +'<button data-r="'+r.id+'" style="background:none;border:1px solid #3f7fc1;color:#3f7fc1;padding:3px 9px">read</button>'
+        +'<button data-o="'+r.id+'" style="background:none;border:1px solid #223041;color:#93a1b0;padding:3px 9px">out</button>'
+        +'<button data-b="'+r.id+'" style="background:none;border:1px solid #c8452c;color:#c8452c;padding:3px 9px">burn</button></div>';
       }).join('');
-           el.querySelectorAll('[data-r]').forEach(function(b){ b.onclick=function(){ get(+b.getAttribute('data-r')).then(function(r){ if(!r) return; reader(r); }); }; });
-      el.querySelectorAll('[data-o]').forEach(function(b){ b.onclick=function(){ get(+b.getAttribute('data-o')).then(function(r){ if(!r) return;
-        var a=document.createElement('a'); a.href=URL.createObjectURL(r.blob); a.download=r.name; document.body.appendChild(a); a.click(); setTimeout(function(){ a.remove(); },400); }); }; });
-      el.querySelectorAll('[data-b]').forEach(function(b){ b.onclick=function(){ if(!confirm('burn this book off the glass?')) return;
-        tx('readwrite',function(s){ return s.delete(+b.getAttribute('data-b')); }).then(list); }; });
-    }).catch(function(e){ document.getElementById('shList').textContent='shelf error \u00b7 '+e; });
-  }
-  document.getElementById('shAdd').onclick=function(){ document.getElementById('shIn').click(); };
-  document.getElementById('shIn').onchange=function(){
-    var fs=this.files; if(!fs||!fs.length) return;
-    var done=0;
-    Array.prototype.forEach.call(fs,function(file){
-           var typ=file.type||''; if(!typ&&/\.pdf$/i.test(file.name)) typ='application/pdf';
-      var rec={id:Date.now()+Math.floor(Math.random()*100000), name:file.name, type:typ||'application/octet-stream', size:file.size, date:new Date().toISOString().slice(0,10), blob:file};
-      tx('readwrite',function(s){ return s.put(rec); }).then(function(){ done++; if(done===fs.length) list(); }).catch(function(e){ document.getElementById('shList').textContent='shelf full or refused \u00b7 '+e; });
+
+      el.querySelectorAll('[data-r]').forEach(function(b){
+        b.onclick=function(){
+          get(+b.getAttribute('data-r')).then(function(r){
+            if(r) reader(r);
+          });
+        };
+      });
+
+      el.querySelectorAll('[data-o]').forEach(function(b){
+        b.onclick=function(){
+          get(+b.getAttribute('data-o')).then(function(r){
+            if(!r) return;
+            var a=document.createElement('a');
+            a.href=URL.createObjectURL(r.blob);
+            a.download=r.name;
+            document.body.appendChild(a);
+            a.click();
+            setTimeout(function(){a.remove();},400);
+          });
+        };
+      });
+
+      el.querySelectorAll('[data-b]').forEach(function(b){
+        b.onclick=function(){
+          if(!confirm('burn this book off the glass?')) return;
+          tx('readwrite',function(s){
+            return s.delete(+b.getAttribute('data-b'));
+          }).then(list);
+        };
+      });
+    }).catch(function(e){
+      document.getElementById('shList').textContent='shelf error · '+e;
     });
+  }
+
+  document.getElementById('shAdd').onclick=function(){
+    document.getElementById('shIn').click();
+  };
+
+  document.getElementById('shIn').onchange=function(){
+    var fs=this.files;
+    if(!fs||!fs.length) return;
+
+    var done=0;
+
+    Array.prototype.forEach.call(fs,function(file){
+      var typ=file.type||'';
+      if(!typ&&/\.pdf$/i.test(file.name))
+        typ='application/pdf';
+
+      var rec={
+        id:Date.now()+Math.floor(Math.random()*100000),
+        name:file.name,
+        type:typ||'application/octet-stream',
+        size:file.size,
+        date:new Date().toISOString().slice(0,10),
+        blob:file
+      };
+
+      tx('readwrite',function(s){
+        return s.put(rec);
+      }).then(function(){
+        var saved=Promise.resolve();
+
+        if(archiveDir){
+          saved=archiveDir.getFileHandle(file.name,{create:true})
+            .then(function(h){return h.createWritable();})
+            .then(function(w){
+              return w.write(file).then(function(){return w.close();});
+            });
+        }
+
+        return saved.then(function(){
+          done++;
+          if(done===fs.length) list();
+        }).catch(function(e){
+          done++;
+          document.getElementById('shStoreStatus').textContent=
+            'browser copy saved · device-folder copy failed · '+e.message;
+          if(done===fs.length) list();
+        });
+      }).catch(function(e){
+        document.getElementById('shList').textContent=
+          'shelf full or refused · '+e;
+      });
+    });
+
     this.value='';
   };
-  document.getElementById('shWipe').onclick=function(){ if(!confirm('burn every book off the shelf? this cannot be undone.')) return;
-    tx('readwrite',function(s){ return s.clear(); }).then(list); };
+
+  document.getElementById('shWipe').onclick=function(){
+    if(!confirm('burn every book off the shelf? this cannot be undone.')) return;
+    tx('readwrite',function(s){return s.clear();}).then(list);
+  };
+
+  if(navigator.storage&&navigator.storage.estimate){
+    navigator.storage.estimate().then(function(q){
+      var u=q.usage||0,b=q.quota||0;
+      var f=function(n){
+        return n>1073741824?(n/1073741824).toFixed(1)+' GB':
+          n>1048576?(n/1048576).toFixed(0)+' MB':
+          Math.round(n/1024)+' KB';
+      };
+      var st=document.getElementById('shStoreStatus');
+      if(st) st.textContent='browser pocket · '+f(u)+' used of '+(b?f(b):'available storage');
+    });
+  }
+
+  if(navigator.storage&&navigator.storage.persist){
+    navigator.storage.persist().then(function(ok){
+      var st=document.getElementById('shStoreStatus');
+      if(st&&ok) st.textContent+=' · persistent storage granted';
+    });
+  }
+
   list();
 })();
 </script>
+
 
 <script>
 (function(){
@@ -838,61 +1031,170 @@ setTimeout(function(){
 })();
 </script>
 
+
+  
 <script>
-/* ---- the basal shelf \u00b7 simple \u00b7 tap and read ---- */
+/* ---- the basal shelf · verified doors · source first, offline second ---- */
 (function(){
-var CANON=[
-['on-ramp','Calculus Made Easy','Thompson','PD','https://www.gutenberg.org/files/33283/33283-h/33283-h.htm'],
-['programming','Think Python','Downey','free','https://greenteapress.com/thinkpython2/thinkpython2.pdf'],
-['programming','Structure & Interpretation of Computer Programs','Abelson & Sussman','free','https://sicp.mit.edu'],
-['numerical methods','Numerical Methods','Chasnov','free','https://www.math.hkust.edu.hk/~machas/numerical-methods.pdf'],
-['instrumentation & lab','Lessons in Electric Circuits (all vols)','Kuphaldt','open','https://www.ibiblio.org/kuphaldt/electricCircuits/'],
-['shared experience','The Cathedral & the Bazaar','Raymond','open','http://www.catb.org/esr/writings/cathedral-bazaar/'],
-['linear algebra','Linear Algebra','Hefferon','open','https://joshua.smcvt.edu/linearalgebra/book.pdf'],
-['linear algebra','A First Course in Linear Algebra','Beezer','open','https://linear.ups.edu'],
-['differential eq\u2019s','A Treatise on Differential Equations','Boole','PD','https://www.gutenberg.org/ebooks/search/?query=boole+treatise+differential+equations'],
-['electromagnetism','Electromagnetics','Ellingson','open','https://open.umn.edu/opentextbooks/search?term=electromagnetics'],
-['electromagnetism','A Treatise on Electricity & Magnetism','Maxwell','PD','https://archive.org/search?query=maxwell+treatise+electricity+and+magnetism'],
-['thermodynamics','Reflections on the Motive Power of Fire','Carnot','PD','https://www.gutenberg.org/ebooks/search/?query=carnot+reflections+motive+power'],
-['thermodynamics','the open thermodynamics shelf','Open Textbook Library','open','https://open.umn.edu/opentextbooks/search?term=thermodynamics'],
-['circuit analysis','Lessons in Electric Circuits vol I','Kuphaldt','open','https://www.ibiblio.org/kuphaldt/electricCircuits/DC/DC.pdf'],
-['mass & energy balances','Basic Principles & Calculations in Chemical Engineering','Himmelblau & Riggs','catalog','https://openlibrary.org/search?q=Basic+Principles+and+Calculations+in+Chemical+Engineering'],
-['electronics','Lessons in Electric Circuits vol III','Kuphaldt','open','https://www.ibiblio.org/kuphaldt/electricCircuits/Semi/Semi.pdf'],
-['electronics','The Art of Electronics','Horowitz & Hill','catalog','https://openlibrary.org/search?q=The+Art+of+Electronics'],
-['fluid mechanics','Basics of Fluid Mechanics','Bar-Meir','free','https://www.potto.org/'],
-['control theory','Feedback Systems','\u00c5str\u00f6m & Murray','free','https://feedbacksystems.org'],
-['reaction engineering','Elements of Chemical Reaction Engineering','Fogler','catalog','https://openlibrary.org/search?q=Elements+of+Chemical+Reaction+Engineering'],
-['reaction engineering','the Elements web modules','Fogler','free','https://websites.umich.edu/~elements/'],
-['power systems','Power System Analysis & Design','Glover & Sarma','catalog','https://openlibrary.org/search?q=Power+System+Analysis+and+Design'],
-['electrochemistry','An Introduction to Electrochemistry','Findlay','PD','https://archive.org/search?query=findlay+introduction+to+electrochemistry'],
-['electrochemistry','Experimental Researches in Electricity','Faraday','PD','https://www.gutenberg.org/ebooks/search/?query=faraday+experimental+researches+electricity'],
-['embedded systems','Making Embedded Systems','E. White','catalog','https://openlibrary.org/search?q=Making+Embedded+Systems'],
-['embedded systems','vendor reference manuals (CMSIS et al)','ARM et al','free','https://developer.arm.com/documentation/'],
-['material processing','Materials Science & Engineering','Callister','catalog','https://openlibrary.org/search?q=Materials+Science+and+Engineering+Callister'],
-['material processing','early metallurgy scans','various','PD','https://archive.org/search?query=metallurgy+of+iron+and+steel']];
-function hc(h){ return h==='PD'?'#58a36a':(h==='catalog'?'#5c6875':'#7fb2d9'); }
-function mount(){
- if(document.getElementById('basalShelf')) return true;
- var host=null, all=document.querySelectorAll('div,section');
- for(var i=0;i<all.length;i++){ if(/the shelf \u00b7 your books/i.test((all[i].textContent||'').slice(0,200))){ host=all[i]; break; } }
- var card=document.createElement('section'); card.id='basalShelf';
- card.style.cssText='max-width:960px;margin:26px auto 0;border:1px solid #223041;background:#0e141b;padding:16px;font-family:ui-monospace,Consolas,monospace;color:#93a1b0';
- var h='<div style="text-align:center;font-family:Georgia,serif;font-style:italic;font-size:14px;color:#93a1b0">the basal shelf \u00b7 the canon</div>'
- +'<div style="text-align:center;font-size:9px;color:#5c6875;letter-spacing:.2em;margin:4px 0 12px">TAP A TITLE \u00b7 IT OPENS \u00b7 THAT IS THE WHOLE RITUAL</div>';
- CANON.forEach(function(r){
-  h+='<div style="display:flex;gap:8px;align-items:baseline;padding:5px 0;border-bottom:1px solid #1a2430;flex-wrap:wrap">'
-   +'<span style="font-size:8px;letter-spacing:.1em;color:'+hc(r[3])+';border:1px solid '+hc(r[3])+';padding:1px 6px">'+r[3]+'</span>'
-   +'<span style="font-size:9px;color:#5c6875;min-width:100px">'+r[0]+'</span>'
-   +'<a href="'+r[4]+'" target="_blank" rel="noopener" style="flex:1;font-size:11px;color:#e8e4d8;text-decoration:none">'+r[1]+' <span style="color:#93a1b0">\u00b7 '+r[2]+'</span></a></div>'; });
- h+='<div style="margin-top:10px;text-align:center;font-size:9px;color:#5c6875;letter-spacing:.12em">want one offline forever? download it, then + book it onto your own shelf below \u00b7 that shelf is the pocket, this shelf is the door</div>';
- card.innerHTML=h;
- if(host) host.parentNode.insertBefore(card, host);
- else { var w=document.querySelector('.wrap')||document.querySelector('main')||document.body; w.appendChild(card); }
- return true;
-}
-if(!mount()){ var t=setInterval(function(){ if(mount()) clearInterval(t); },600); setTimeout(function(){ clearInterval(t); },10000); }
+  if(document.getElementById('basalShelf')) return;
+
+  var C=[
+    {cat:'on-ramp',title:'Calculus Made Easy',author:'Silvanus P. Thompson',tag:'PD',kind:'html',url:'https://www.gutenberg.org/files/33283/33283-h/33283-h.htm',note:'Public-domain HTML edition.'},
+    {cat:'on-ramp',title:'Calculus Volume 1',author:'OpenStax',tag:'OPEN',kind:'pdf',url:'https://assets.openstax.org/oscms-prodcms/media/documents/calculus-volume-1_-_WEB.pdf',note:'OpenStax PDF · CC BY-NC-SA 4.0.'},
+    {cat:'programming',title:'Think Python',author:'Allen B. Downey',tag:'FREE',kind:'html',url:'https://greenteapress.com/wp/think-python/',note:'Official Green Tea Press editions.'},
+    {cat:'programming',title:'Structure & Interpretation of Computer Programs',author:'Abelson & Sussman',tag:'FREE',kind:'html',url:'https://sicp.mit.edu/',note:'Official MIT-hosted book.'},
+    {cat:'numerical methods',title:'Numerical Methods',author:'Jeffrey Chasnov',tag:'OPEN',kind:'pdf',url:'https://www.math.hkust.edu.hk/~machas/numerical-methods.pdf',note:'Direct textbook PDF.'},
+    {cat:'instrumentation & lab',title:'Lessons in Electric Circuits · all six volumes',author:'Tony R. Kuphaldt',tag:'OPEN',kind:'html',url:'https://www.ibiblio.org/kuphaldt/electricCircuits/',note:'Six-volume series with printable PDFs.'},
+    {cat:'shared experience',title:'The Cathedral & the Bazaar',author:'Eric S. Raymond',tag:'FREE',kind:'html',url:'https://www.catb.org/esr/writings/cathedral-bazaar/',note:'Author-hosted essay.'},
+    {cat:'linear algebra',title:'Linear Algebra',author:'Jim Hefferon',tag:'OPEN',kind:'html',url:'https://hefferon.net/linearalgebra/',note:'Free textbook with electronic downloads.'},
+    {cat:'linear algebra',title:'A First Course in Linear Algebra',author:'Robert A. Beezer',tag:'OPEN',kind:'html',url:'https://linear.ups.edu/',note:'Open textbook and download options.'},
+    {cat:'differential eq’s',title:'A Treatise on Differential Equations',author:'George Boole',tag:'PD',kind:'search',url:'https://www.gutenberg.org/ebooks/search/?query=boole+treatise+differential+equations',note:'Historical public-domain work.'},
+    {cat:'electromagnetism',title:'Electromagnetics',author:'Steven W. Ellingson',tag:'OPEN',kind:'search',url:'https://open.umn.edu/opentextbooks/search?term=electromagnetics',note:'Open textbook search.'},
+    {cat:'electromagnetism',title:'A Treatise on Electricity & Magnetism',author:'James Clerk Maxwell',tag:'PD',kind:'search',url:'https://archive.org/search?query=maxwell+treatise+electricity+and+magnetism',note:'Historical public-domain scans.'},
+    {cat:'thermodynamics',title:'Reflections on the Motive Power of Fire',author:'Sadi Carnot',tag:'PD',kind:'search',url:'https://www.gutenberg.org/ebooks/search/?query=carnot+reflections+motive+power',note:'Historical public-domain work.'},
+    {cat:'thermodynamics',title:'Open thermodynamics textbooks',author:'Open Textbook Library',tag:'OPEN',kind:'search',url:'https://open.umn.edu/opentextbooks/search?term=thermodynamics',note:'Browse available open titles.'},
+    {cat:'circuit analysis',title:'Lessons in Electric Circuits · Volume I (DC)',author:'Tony R. Kuphaldt',tag:'OPEN',kind:'html',url:'https://www.ibiblio.org/kuphaldt/electricCircuits/DC/index.html',note:'DC circuit analysis.'},
+    {cat:'mass & energy balances',title:'Basic Principles & Calculations in Chemical Engineering',author:'Himmelblau & Riggs',tag:'CATALOG',kind:'catalog',url:'https://openlibrary.org/search?q=Basic+Principles+and+Calculations+in+Chemical+Engineering',note:'Commercial textbook · library lookup.'},
+    {cat:'electronics',title:'Lessons in Electric Circuits · Volume III (Semiconductors)',author:'Tony R. Kuphaldt',tag:'OPEN',kind:'html',url:'https://www.ibiblio.org/kuphaldt/electricCircuits/Semi/index.html',note:'Semiconductor electronics.'},
+    {cat:'electronics',title:'The Art of Electronics',author:'Horowitz & Hill',tag:'CATALOG',kind:'catalog',url:'https://openlibrary.org/search?q=The+Art+of+Electronics',note:'Commercial textbook · library lookup.'},
+    {cat:'fluid mechanics',title:'Basics of Fluid Mechanics',author:'Genick Bar-Meir',tag:'OPEN',kind:'html',url:'https://www.potto.org/',note:'Potto Project open textbook.'},
+    {cat:'control theory',title:'Feedback Systems',author:'Åström & Murray',tag:'OPEN',kind:'html',url:'https://feedbacksystems.org/',note:'Author-hosted open textbook.'},
+    {cat:'reaction engineering',title:'Elements of Chemical Reaction Engineering',author:'H. Scott Fogler',tag:'CATALOG',kind:'catalog',url:'https://openlibrary.org/search?q=Elements+of+Chemical+Reaction+Engineering',note:'Commercial textbook · library lookup.'},
+    {cat:'reaction engineering',title:'The Elements web modules',author:'H. Scott Fogler',tag:'FREE',kind:'html',url:'https://websites.umich.edu/~elements/',note:'University of Michigan companion modules.'},
+    {cat:'power systems',title:'Power System Analysis & Design',author:'Glover & Sarma',tag:'CATALOG',kind:'catalog',url:'https://openlibrary.org/search?q=Power+System+Analysis+and+Design',note:'Commercial textbook · library lookup.'},
+    {cat:'electrochemistry',title:'An Introduction to Electrochemistry',author:'D. A. Findlay',tag:'PD',kind:'search',url:'https://archive.org/search?query=findlay+introduction+to+electrochemistry',note:'Historical work · verify edition.'},
+    {cat:'electrochemistry',title:'Experimental Researches in Electricity',author:'Michael Faraday',tag:'PD',kind:'search',url:'https://www.gutenberg.org/ebooks/search/?query=faraday+experimental+researches+electricity',note:'Historical public-domain volumes.'},
+    {cat:'embedded systems',title:'Making Embedded Systems',author:'Elecia White',tag:'CATALOG',kind:'catalog',url:'https://openlibrary.org/search?q=Making+Embedded+Systems',note:'Commercial textbook · library lookup.'},
+    {cat:'embedded systems',title:'Vendor reference manuals · CMSIS and ARM',author:'ARM et al.',tag:'FREE',kind:'html',url:'https://developer.arm.com/documentation/',note:'Official technical documentation.'},
+    {cat:'material processing',title:'Materials Science & Engineering',author:'William D. Callister Jr.',tag:'CATALOG',kind:'catalog',url:'https://openlibrary.org/search?q=Materials+Science+and+Engineering+Callister',note:'Commercial textbook · library lookup.'},
+    {cat:'material processing',title:'Early metallurgy scans',author:'Various',tag:'PD',kind:'search',url:'https://archive.org/search?query=metallurgy+of+iron+and+steel',note:'Historical scans · verify title and edition.'}
+  ];
+
+  var color={
+    PD:'#58a36a',
+    OPEN:'#7fb2d9',
+    FREE:'#7fb2d9',
+    CATALOG:'#5c6875'
+  };
+
+  var host=null;
+  var all=document.querySelectorAll('div,section');
+
+  for(var i=0;i<all.length;i++){
+    if(/the shelf · your books/i.test((all[i].textContent||'').slice(0,200))){
+      host=all[i];
+      break;
+    }
+  }
+
+  var card=document.createElement('section');
+  card.id='basalShelf';
+  card.style.cssText='max-width:960px;margin:26px auto 0;border:1px solid #223041;background:#0e141b;padding:16px;font-family:ui-monospace,Consolas,monospace;color:#93a1b0;text-align:left';
+
+  card.innerHTML=
+    '<div style="text-align:center;font-family:Georgia,serif;font-style:italic;font-size:14px;color:#93a1b0">the basal shelf · the canon</div>'
+   +'<div style="text-align:center;font-size:9px;color:#5c6875;letter-spacing:.2em;margin:4px 0 12px">SOURCE CATALOGUE · VERIFIED DESTINATIONS · NO MIRRORS</div>'
+   +'<div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:10px">'
+   +'<input id="basalSearch" aria-label="Search catalogue" placeholder="search title, author, discipline…" style="flex:1;min-width:180px;background:#0a0d12;border:1px solid #223041;color:#e8e4d8;padding:9px;font:11px ui-monospace,monospace">'
+   +'<select id="basalFilter" aria-label="Filter catalogue" style="background:#0a0d12;border:1px solid #223041;color:#93a1b0;padding:8px;font:10px ui-monospace,monospace">'
+   +'<option value="all">all resources</option>'
+   +'<option value="OPEN">open textbooks</option>'
+   +'<option value="FREE">free companion</option>'
+   +'<option value="PD">public domain</option>'
+   +'<option value="CATALOG">commercial / library</option>'
+   +'</select></div>'
+   +'<div id="basalCount" style="font-size:9px;letter-spacing:.12em;color:#5c6875;margin-bottom:8px"></div>'
+   +'<div id="basalRows"></div>'
+   +'<div style="margin-top:12px;padding-top:10px;border-top:1px solid #223041;font-size:9px;line-height:1.8;color:#5c6875;text-align:center">THE DEVICE ARCHIVE · open a legitimate source and save the file to your device · then + book imports a copy into the pocket · keep both copies</div>';
+
+  if(host&&host.parentNode)
+    host.parentNode.insertBefore(card,host);
+  else
+    (document.querySelector('main')||document.body).appendChild(card);
+
+  var search=card.querySelector('#basalSearch');
+  var filter=card.querySelector('#basalFilter');
+  var rows=card.querySelector('#basalRows');
+
+  function esc(v){
+    return String(v).replace(/[&<>"']/g,function(c){
+      return {
+        '&':'&amp;',
+        '<':'&lt;',
+        '>':'&gt;',
+        '"':'&quot;',
+        "'":'&#39;'
+      }[c];
+    });
+  }
+
+  function render(){
+    var q=search.value.trim().toLowerCase();
+    var f=filter.value;
+
+    var found=C.filter(function(b){
+      return (f==='all'||b.tag===f)&&
+        (!q||(b.title+' '+b.author+' '+b.cat+' '+b.note).toLowerCase().indexOf(q)>-1);
+    });
+
+    card.querySelector('#basalCount').textContent=
+      found.length+' OF '+C.length+' RESOURCES · '+
+      C.filter(function(x){return x.kind==='pdf';}).length+
+      ' DIRECT PDF FILES';
+
+    rows.innerHTML='';
+
+    if(!found.length){
+      rows.innerHTML='<div style="padding:12px;text-align:center;color:#5c6875;font-style:italic">no titles found · clear the filter</div>';
+      return;
+    }
+
+    found.forEach(function(b){
+      var row=document.createElement('div');
+      row.style.cssText='display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:7px 10px;align-items:center;padding:8px 2px;border-bottom:1px solid #1a2430';
+
+      var tag=document.createElement('span');
+      tag.textContent=b.tag;
+      tag.style.cssText='font-size:8px;letter-spacing:.1em;color:'+(color[b.tag]||'#93a1b0')+';border:1px solid '+(color[b.tag]||'#93a1b0')+';padding:2px 5px';
+      row.appendChild(tag);
+
+      var info=document.createElement('div');
+      info.style.minWidth='0';
+
+      var title=document.createElement('div');
+      title.textContent=b.title+' · '+b.author;
+      title.style.cssText='font-size:11px;color:#e8e4d8;line-height:1.5';
+
+      var meta=document.createElement('div');
+      meta.textContent=b.cat+' · '+b.note;
+      meta.style.cssText='font-size:9px;color:#718091;line-height:1.5';
+
+      info.appendChild(title);
+      info.appendChild(meta);
+      row.appendChild(info);
+
+      var a=document.createElement('a');
+      a.href=b.url;
+      a.target='_blank';
+      a.rel='noopener noreferrer';
+      a.textContent=
+        b.kind==='pdf'?'open PDF ↗':
+        b.kind==='catalog'?'library ↗':'source ↗';
+
+      a.style.cssText='white-space:nowrap;color:'+
+        (b.kind==='catalog'?'#93a1b0':'#7fb2d9')+
+        ';font-size:9px;text-decoration:none;border:1px solid #223041;padding:5px 7px';
+
+      row.appendChild(a);
+      rows.appendChild(row);
+    });
+  }
+
+  search.addEventListener('input',render);
+  filter.addEventListener('change',render);
+  render();
 })();
 </script>
-  
+
 </body>
 </html>
