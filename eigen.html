@@ -1243,6 +1243,40 @@ setTimeout(function(){
 })();
 </script>
 
+<script>
+/* ---- the basal fold \u00b7 the canon keeps her face, not the whole page ---- */
+(function(){
+ function retrofit(){
+  var card=document.getElementById('basalShelf');
+  if(!card||card.getAttribute('data-foldready')) return false;
+  card.setAttribute('data-foldready','1');
+  var kids=[].slice.call(card.children);
+  var body=document.createElement('div'); body.id='basalBody';
+  for(var i=2;i<kids.length;i++) body.appendChild(kids[i]);
+  card.appendChild(body);
+  var rows=card.querySelector('#basalRows');
+  if(rows){ rows.style.maxHeight='340px'; rows.style.overflowY='auto'; }
+  var hand=document.createElement('button'); hand.id='basalFold';
+  hand.style.cssText='display:block;margin:10px auto 0;background:none;border:1px solid #223041;color:#93a1b0;font:10px ui-monospace,Consolas,monospace;letter-spacing:.2em;padding:6px 16px;cursor:pointer';
+  card.insertBefore(hand, body);
+  var folded=localStorage.getItem('hive_basal_fold')!=='0';
+  function tally(){ var c=card.querySelector('#basalCount'); return c?c.textContent:'29 doors'; }
+  function apply(){
+   body.style.display=folded?'none':'';
+   hand.textContent=folded?('\u2304 unfold the canon \u00b7 '+tally()):'\u2303 fold the canon away';
+   hand.setAttribute('aria-expanded', folded?'false':'true');
+  }
+  hand.onclick=function(){ folded=!folded; localStorage.setItem('hive_basal_fold',folded?'1':'0'); apply(); };
+  var se=card.querySelector('#basalSearch'), fi=card.querySelector('#basalFilter');
+  if(se) se.addEventListener('input',function(){ setTimeout(apply,0); });
+  if(fi) fi.addEventListener('change',function(){ setTimeout(apply,0); });
+  apply();
+  return true;
+ }
+ if(!retrofit()){ var t=setInterval(function(){ if(retrofit()) clearInterval(t); },600); setTimeout(function(){ clearInterval(t); },12000); }
+})();
+</script>
+  
 
 </body>
 </html>
