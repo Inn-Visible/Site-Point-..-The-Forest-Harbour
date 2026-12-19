@@ -1276,7 +1276,174 @@ setTimeout(function(){
  if(!retrofit()){ var t=setInterval(function(){ if(retrofit()) clearInterval(t); },600); setTimeout(function(){ clearInterval(t); },12000); }
 })();
 </script>
-  
+
+  <script>
+/* ---- the medical shelf · the body's canon · essentials for anyone ---- */
+(function(){
+  if(document.getElementById('medicalShelf')) return;
+  var C=[
+    {cat:'anatomy',title:'OpenStax Anatomy & Physiology',author:'Young et al.',tag:'OPEN',kind:'pdf',url:'https://openstax.org/details/books/anatomy-and-physiology',note:'OpenStax textbook · CC BY 4.0.'},
+    {cat:'anatomy',title:'Visible Body · WebMD partnership',author:'Visible Body',tag:'FREE',kind:'html',url:'https://www.visiblebody.com/learn',note:'Interactive 3D anatomy reference.'},
+    {cat:'physiology',title:'Guyton & Hall Textbook of Medical Physiology',author:'Hall, J.E.',tag:'CATALOG',kind:'catalog',url:'https://openlibrary.org/search?q=Guyton+Hall+Medical+Physiology',note:'Commercial textbook · library lookup.'},
+    {cat:'first aid',title:'Red Cross First Aid/CPR/AED',author:'American Red Cross',tag:'FREE',kind:'html',url:'https://www.redcross.org/take-a-class',note:'Certification courses and reference.'},
+    {cat:'first aid',title:'St. John Ambulance First Aid Manual',author:'St. John Ambulance',tag:'CATALOG',kind:'catalog',url:'https://openlibrary.org/search?q=St+John+Ambulance+First+Aid',note:'Commercial manual · library lookup.'},
+    {cat:'pharmacology',title:'Goodman & Gilman\'s The Pharmacological Basis of Therapeutics',author:'Brunton et al.',tag:'CATALOG',kind:'catalog',url:'https://openlibrary.org/search?q=Goodman+Gilman+Pharmacological',note:'Commercial textbook · library lookup.'},
+    {cat:'pharmacology',title:'DrugBank',author:'University of Alberta',tag:'OPEN',kind:'html',url:'https://go.drugbank.com/',note:'Open-access drug database.'},
+    {cat:'nutrition',title:'Modern Nutrition in Health and Disease',author:'Ross et al.',tag:'CATALOG',kind:'catalog',url:'https://openlibrary.org/search?q=Modern+Nutrition+Health+Disease',note:'Commercial textbook · library lookup.'},
+    {cat:'nutrition',title:'USDA Dietary Guidelines',author:'USDA/HHS',tag:'PD',kind:'html',url:'https://www.dietaryguidelines.gov/',note:'Public-domain government guidelines.'},
+    {cat:'emergency',title:'The Merck Manual · Consumer Version',author:'Merck & Co.',tag:'FREE',kind:'html',url:'https://www.merckmanuals.com/home',note:'Free consumer medical reference.'},
+    {cat:'emergency',title:'Mayo Clinic First Aid Book',author:'Mayo Clinic',tag:'CATALOG',kind:'catalog',url:'https://openlibrary.org/search?q=Mayo+Clinic+First+Aid',note:'Commercial manual · library lookup.'},
+    {cat:'mental health',title:'DSM-5-TR',author:'American Psychiatric Association',tag:'CATALOG',kind:'catalog',url:'https://openlibrary.org/search?q=DSM-5',note:'Commercial diagnostic manual · library lookup.'},
+    {cat:'mental health',title:'National Institute of Mental Health',author:'NIMH',tag:'PD',kind:'html',url:'https://www.nimh.nih.gov/health/topics',note:'Public-domain government health info.'}
+  ];
+  var color={PD:'#58a36a',OPEN:'#7fb2d9',FREE:'#7fb2d9',CATALOG:'#5c6875'};
+  var host=null, all=document.querySelectorAll('div,section');
+  for(var i=0;i<all.length;i++){ if(/the shelf · your books/i.test((all[i].textContent||'').slice(0,200))){ host=all[i]; break; } }
+  var card=document.createElement('section'); card.id='medicalShelf';
+  card.style.cssText='max-width:960px;margin:26px auto 0;border:1px solid #223041;background:#0e141b;padding:16px;font-family:ui-monospace,Consolas,monospace;color:#93a1b0;text-align:left';
+  card.innerHTML=
+    '<div style="text-align:center;font-family:Georgia,serif;font-style:italic;font-size:14px;color:#93a1b0">the medical shelf · the body\'s canon</div>'
+   +'<div style="text-align:center;font-size:9px;color:#5c6875;letter-spacing:.2em;margin:4px 0 12px">ESSENTIALS FOR ANYONE · VERIFIED SOURCES · NO MIRRORS</div>'
+   +'<div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:10px">'
+   +'<input id="medSearch" aria-label="Search medical" placeholder="search anatomy, pharmacology, first aid…" style="flex:1;min-width:180px;background:#0a0d12;border:1px solid #223041;color:#e8e4d8;padding:9px;font:11px ui-monospace,monospace">'
+   +'<select id="medFilter" aria-label="Filter medical" style="background:#0a0d12;border:1px solid #223041;color:#93a1b0;padding:8px;font:10px ui-monospace,monospace">'
+   +'<option value="all">all resources</option>'
+   +'<option value="OPEN">open textbooks</option>'
+   +'<option value="FREE">free reference</option>'
+   +'<option value="PD">public domain</option>'
+   +'<option value="CATALOG">commercial / library</option>'
+   +'</select></div>'
+   +'<div id="medCount" style="font-size:9px;letter-spacing:.12em;color:#5c6875;margin-bottom:8px"></div>'
+   +'<div id="medRows"></div>';
+  if(host&&host.parentNode) host.parentNode.insertBefore(card,host);
+  else (document.querySelector('main')||document.body).appendChild(card);
+  var search=card.querySelector('#medSearch'), filter=card.querySelector('#medFilter'), rows=card.querySelector('#medRows');
+  function esc(v){ return String(v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+  function render(){
+    var q=search.value.trim().toLowerCase(), f=filter.value;
+    var found=C.filter(function(b){ return (f==='all'||b.tag===f)&&(!q||((b.title+' '+b.author+' '+b.cat+' '+b.note).toLowerCase().indexOf(q)>-1)); });
+    card.querySelector('#medCount').textContent=found.length+' OF '+C.length+' RESOURCES · '+C.filter(function(x){return x.kind==='pdf';}).length+' DIRECT PDF FILES';
+    rows.innerHTML='';
+    if(!found.length){ rows.innerHTML='<div style="padding:12px;text-align:center;color:#5c6875;font-style:italic">no titles found · clear the filter</div>'; return; }
+    found.forEach(function(b){
+      var row=document.createElement('div');
+      row.style.cssText='display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:7px 10px;align-items:center;padding:8px 2px;border-bottom:1px solid #1a2430';
+      var tag=document.createElement('span'); tag.textContent=b.tag;
+      tag.style.cssText='font-size:8px;letter-spacing:.1em;color:'+(color[b.tag]||'#93a1b0')+';border:1px solid '+(color[b.tag]||'#93a1b0')+';padding:2px 5px';
+      row.appendChild(tag);
+      var info=document.createElement('div'); info.style.minWidth='0';
+      var title=document.createElement('div'); title.textContent=b.title+' · '+b.author;
+      title.style.cssText='font-size:11px;color:#e8e4d8;line-height:1.5';
+      var meta=document.createElement('div'); meta.textContent=b.cat+' · '+b.note;
+      meta.style.cssText='font-size:9px;color:#718091;line-height:1.5';
+      info.appendChild(title); info.appendChild(meta); row.appendChild(info);
+      var a=document.createElement('a'); a.href=b.url; a.target='_blank'; a.rel='noopener noreferrer';
+      a.textContent=b.kind==='pdf'?'open PDF ↗':b.kind==='catalog'?'library ↗':'source ↗';
+      a.style.cssText='white-space:nowrap;color:'+(b.kind==='catalog'?'#93a1b0':'#7fb2d9')+';font-size:9px;text-decoration:none;border:1px solid #223041;padding:5px 7px';
+      row.appendChild(a); rows.appendChild(row);
+    });
+  }
+  search.addEventListener('input',render); filter.addEventListener('change',render); render();
+  /* ---- the fold ---- */
+  var body=document.createElement('div'); body.id='medBody';
+  var kids=[].slice.call(card.children);
+  for(var i=2;i<kids.length;i++) body.appendChild(kids[i]);
+  card.appendChild(body);
+  var hand=document.createElement('button'); hand.id='medFold';
+  hand.style.cssText='display:block;margin:10px auto 0;background:none;border:1px solid #223041;color:#93a1b0;font:10px ui-monospace,Consolas,monospace;letter-spacing:.2em;padding:6px 16px;cursor:pointer';
+  card.insertBefore(hand,body);
+  var folded=localStorage.getItem('hive_medical_fold')!=='0';
+  function tally(){ var c=card.querySelector('#medCount'); return c?c.textContent:'13 doors'; }
+  function apply(){
+    body.style.display=folded?'none':'';
+    hand.textContent=folded?('\u2304 unfold the body\'s canon · '+tally()):'\u2303 fold the body\'s canon away';
+  }
+  hand.onclick=function(){ folded=!folded; localStorage.setItem('hive_medical_fold',folded?'1':'0'); apply(); };
+  apply();
+})();
+</script>
+
+<script>
+/* ---- the behavioral shelf · how humans actually decide · the wetware canon ---- */
+(function(){
+  if(document.getElementById('behavioralShelf')) return;
+  var C=[
+    {cat:'cognitive bias',title:'Thinking, Fast and Slow',author:'Daniel Kahneman',tag:'CATALOG',kind:'catalog',url:'https://openlibrary.org/search?q=Thinking+Fast+Slow+Kahneman',note:'Commercial book · library lookup.'},
+    {cat:'cognitive bias',title:'Predictably Irrational',author:'Dan Ariely',tag:'CATALOG',kind:'catalog',url:'https://openlibrary.org/search?q=Predictably+Irrational+Ariely',note:'Commercial book · library lookup.'},
+    {cat:'decision making',title:'Nudge: Improving Decisions About Health, Wealth, and Happiness',author:'Thaler & Sunstein',tag:'CATALOG',kind:'catalog',url:'https://openlibrary.org/search?q=Nudge+Thaler+Sunstein',note:'Commercial book · library lookup.'},
+    {cat:'decision making',title:'Misbehaving: The Making of Behavioral Economics',author:'Richard Thaler',tag:'CATALOG',kind:'catalog',url:'https://openlibrary.org/search?q=Misbehaving+Thaler',note:'Commercial book · library lookup.'},
+    {cat:'incentives',title:'Freakonomics',author:'Levitt & Dubner',tag:'CATALOG',kind:'catalog',url:'https://openlibrary.org/search?q=Freakonomics',note:'Commercial book · library lookup.'},
+    {cat:'incentives',title:'The Armchair Economist',author:'Steven Landsburg',tag:'CATALOG',kind:'catalog',url:'https://openlibrary.org/search?q=Armchair+Economist+Landsburg',note:'Commercial book · library lookup.'},
+    {cat:'social proof',title:'Influence: The Psychology of Persuasion',author:'Robert Cialdini',tag:'CATALOG',kind:'catalog',url:'https://openlibrary.org/search?q=Influence+Cialdini',note:'Commercial book · library lookup.'},
+    {cat:'social proof',title:'Made to Stick: Why Some Ideas Survive and Others Die',author:'Chip & Dan Heath',tag:'CATALOG',kind:'catalog',url:'https://openlibrary.org/search?q=Made+to+Stick+Heath',note:'Commercial book · library lookup.'},
+    {cat:'heuristics',title:'Simple Heuristics That Make Us Smart',author:'Gigerenzer & Todd',tag:'CATALOG',kind:'catalog',url:'https://openlibrary.org/search?q=Simple+Heuristics+Gigerenzer',note:'Commercial book · library lookup.'},
+    {cat:'heuristics',title:'Gut Feelings: The Intelligence of the Unconscious',author:'Gerd Gigerenzer',tag:'CATALOG',kind:'catalog',url:'https://openlibrary.org/search?q=Gut+Feelings+Gigerenzer',note:'Commercial book · library lookup.'},
+    {cat:'prospect theory',title:'Choices, Values, and Frames',author:'Kahneman & Tversky',tag:'CATALOG',kind:'catalog',url:'https://openlibrary.org/search?q=Choices+Values+Frames+Kahneman',note:'Commercial book · library lookup.'},
+    {cat:'prospect theory',title:'The Undoing Project: A Friendship That Changed Our Minds',author:'Michael Lewis',tag:'CATALOG',kind:'catalog',url:'https://openlibrary.org/search?q=Undoing+Project+Lewis',note:'Commercial book · library lookup.'}
+  ];
+  var color={CATALOG:'#5c6875'};
+  var host=null, all=document.querySelectorAll('div,section');
+  for(var i=0;i<all.length;i++){ if(/the shelf · your books/i.test((all[i].textContent||'').slice(0,200))){ host=all[i]; break; } }
+  var card=document.createElement('section'); card.id='behavioralShelf';
+  card.style.cssText='max-width:960px;margin:26px auto 0;border:1px solid #223041;background:#0e141b;padding:16px;font-family:ui-monospace,Consolas,monospace;color:#93a1b0;text-align:left';
+  card.innerHTML=
+    '<div style="text-align:center;font-family:Georgia,serif;font-style:italic;font-size:14px;color:#93a1b0">the behavioral shelf · how humans actually decide</div>'
+   +'<div style="text-align:center;font-size:9px;color:#5c6875;letter-spacing:.2em;margin:4px 0 12px">THE WETWARE CANON · COGNITIVE BIAS · DECISION MAKING · INCENTIVES</div>'
+   +'<div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:10px">'
+   +'<input id="behSearch" aria-label="Search behavioral" placeholder="search bias, heuristics, incentives…" style="flex:1;min-width:180px;background:#0a0d12;border:1px solid #223041;color:#e8e4d8;padding:9px;font:11px ui-monospace,monospace">'
+   +'<select id="behFilter" aria-label="Filter behavioral" style="background:#0a0d12;border:1px solid #223041;color:#93a1b0;padding:8px;font:10px ui-monospace,monospace">'
+   +'<option value="all">all resources</option>'
+   +'<option value="CATALOG">commercial / library</option>'
+   +'</select></div>'
+   +'<div id="behCount" style="font-size:9px;letter-spacing:.12em;color:#5c6875;margin-bottom:8px"></div>'
+   +'<div id="behRows"></div>';
+  if(host&&host.parentNode) host.parentNode.insertBefore(card,host);
+  else (document.querySelector('main')||document.body).appendChild(card);
+  var search=card.querySelector('#behSearch'), filter=card.querySelector('#behFilter'), rows=card.querySelector('#behRows');
+  function esc(v){ return String(v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+  function render(){
+    var q=search.value.trim().toLowerCase(), f=filter.value;
+    var found=C.filter(function(b){ return (f==='all'||b.tag===f)&&(!q||((b.title+' '+b.author+' '+b.cat+' '+b.note).toLowerCase().indexOf(q)>-1)); });
+    card.querySelector('#behCount').textContent=found.length+' OF '+C.length+' RESOURCES';
+    rows.innerHTML='';
+    if(!found.length){ rows.innerHTML='<div style="padding:12px;text-align:center;color:#5c6875;font-style:italic">no titles found · clear the filter</div>'; return; }
+    found.forEach(function(b){
+      var row=document.createElement('div');
+      row.style.cssText='display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:7px 10px;align-items:center;padding:8px 2px;border-bottom:1px solid #1a2430';
+      var tag=document.createElement('span'); tag.textContent=b.tag;
+      tag.style.cssText='font-size:8px;letter-spacing:.1em;color:'+(color[b.tag]||'#93a1b0')+';border:1px solid '+(color[b.tag]||'#93a1b0')+';padding:2px 5px';
+      row.appendChild(tag);
+      var info=document.createElement('div'); info.style.minWidth='0';
+      var title=document.createElement('div'); title.textContent=b.title+' · '+b.author;
+      title.style.cssText='font-size:11px;color:#e8e4d8;line-height:1.5';
+      var meta=document.createElement('div'); meta.textContent=b.cat+' · '+b.note;
+      meta.style.cssText='font-size:9px;color:#718091;line-height:1.5';
+      info.appendChild(title); info.appendChild(meta); row.appendChild(info);
+      var a=document.createElement('a'); a.href=b.url; a.target='_blank'; a.rel='noopener noreferrer';
+      a.textContent='library ↗';
+      a.style.cssText='white-space:nowrap;color:#93a1b0;font-size:9px;text-decoration:none;border:1px solid #223041;padding:5px 7px';
+      row.appendChild(a); rows.appendChild(row);
+    });
+  }
+  search.addEventListener('input',render); filter.addEventListener('change',render); render();
+  /* ---- the fold ---- */
+  var body=document.createElement('div'); body.id='behBody';
+  var kids=[].slice.call(card.children);
+  for(var i=2;i<kids.length;i++) body.appendChild(kids[i]);
+  card.appendChild(body);
+  var hand=document.createElement('button'); hand.id='behFold';
+  hand.style.cssText='display:block;margin:10px auto 0;background:none;border:1px solid #223041;color:#93a1b0;font:10px ui-monospace,Consolas,monospace;letter-spacing:.2em;padding:6px 16px;cursor:pointer';
+  card.insertBefore(hand,body);
+  var folded=localStorage.getItem('hive_behavioral_fold')!=='0';
+  function tally(){ var c=card.querySelector('#behCount'); return c?c.textContent:'12 doors'; }
+  function apply(){
+    body.style.display=folded?'none':'';
+    hand.textContent=folded?('\u2304 unfold the wetware canon · '+tally()):'\u2303 fold the wetware canon away';
+  }
+  hand.onclick=function(){ folded=!folded; localStorage.setItem('hive_behavioral_fold',folded?'1':'0'); apply(); };
+  apply();
+})();
+</script>
 
 </body>
 </html>
