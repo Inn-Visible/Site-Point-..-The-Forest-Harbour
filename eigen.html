@@ -1353,7 +1353,7 @@ setTimeout(function(){
   hand.style.cssText='display:block;margin:10px auto 0;background:none;border:1px solid #223041;color:#93a1b0;font:10px ui-monospace,Consolas,monospace;letter-spacing:.2em;padding:6px 16px;cursor:pointer';
   card.insertBefore(hand,body);
   var folded=localStorage.getItem('hive_medical_fold')!=='0';
-  function tally(){ var c=card.querySelector('#medCount'); return c?c.textContent:'13 doors'; }
+  function tally(){ var c=card.querySelector('#medCount'); return c?c.textContent:'18 doors'; }
   function apply(){
     body.style.display=folded?'none':'';
     hand.textContent=folded?('\u2304 unfold the body\'s canon · '+tally()):'\u2303 fold the body\'s canon away';
@@ -1530,7 +1530,7 @@ setTimeout(function(){
 </script>
 
 <script>
-/* ---- the rights shelf · legal knowledge & navigating systems ---- */
+/* ---- the civic shelf · institutions & shared systems ---- */
 (function(){
   if(document.getElementById('rightsShelf')) return;
   var C=[
@@ -1546,7 +1546,12 @@ setTimeout(function(){
     {cat:'consumer rights',title:'Consumer Protection Law',author:'National Consumer Law Center',tag:'CATALOG',kind:'catalog',url:'https://openlibrary.org/search?q=Consumer+Protection+Law+NCLC',note:'Commercial book · library lookup.'},
     {cat:'consumer rights',title:'Ontario Consumer Protection Act',author:'Government of Ontario',tag:'PD',kind:'html',url:'https://www.ontario.ca/laws/statute/02c30',note:'Public-domain provincial law.'},
     {cat:'legal aid',title:'Legal Aid Ontario',author:'LAO',tag:'PD',kind:'html',url:'https://www.legalaid.on.ca/',note:'Public-domain government resource.'},
-    {cat:'legal aid',title:'Community Legal Clinics (Ontario)',author:'LAO',tag:'PD',kind:'html',url:'https://www.legalaid.on.ca/en/getting/community-legal-clinics/',note:'Public-domain government resource.'}
+    {cat:'legal aid',title:'Community Legal Clinics (Ontario)',author:'LAO',tag:'PD',kind:'html',url:'https://www.legalaid.on.ca/en/getting/community-legal-clinics/',note:'Public-domain government resource.'},
+    {cat:'governance',title:'Parliament of Canada · How Parliament Works',author:'Parliament of Canada',tag:'FREE',kind:'html',url:'https://www.ourcommons.ca/en',note:'Official parliamentary information and proceedings.'},
+    {cat:'economics',title:'Bank of Canada · Economics Resources',author:'Bank of Canada',tag:'FREE',kind:'html',url:'https://www.bankofcanada.ca/core-functions/monetary-policy/',note:'Official monetary policy and economics explainers.'},
+    {cat:'labour',title:'Canada Labour Code',author:'Government of Canada',tag:'PD',kind:'html',url:'https://laws-lois.justice.gc.ca/eng/acts/L-2/',note:'Federal labour standards and workplace framework.'},
+    {cat:'public data',title:'Statistics Canada',author:'Government of Canada',tag:'FREE',kind:'html',url:'https://www.statcan.gc.ca/en/start',note:'Official Canadian social and economic data.'},
+    {cat:'international systems',title:'United Nations Charter',author:'United Nations',tag:'FREE',kind:'html',url:'https://www.un.org/en/about-us/un-charter/full-text',note:'Foundational international institutional framework.'}
   ];
   var color={PD:'#58a36a',OPEN:'#7fb2d9',FREE:'#7fb2d9',CATALOG:'#5c6875'};
   var host=null, all=document.querySelectorAll('div,section');
@@ -1554,10 +1559,10 @@ setTimeout(function(){
   var card=document.createElement('section'); card.id='rightsShelf';
   card.style.cssText='max-width:960px;margin:26px auto 0;border:1px solid #223041;background:#0e141b;padding:16px;font-family:ui-monospace,Consolas,monospace;color:#93a1b0;text-align:left';
   card.innerHTML=
-    '<div style="text-align:center;font-family:Georgia,serif;font-style:italic;font-size:14px;color:#93a1b0">the rights shelf · legal knowledge & navigating systems</div>'
-   +'<div style="text-align:center;font-size:9px;color:#5c6875;letter-spacing:.2em;margin:4px 0 12px">TENANT RIGHTS · DISABILITY LAW · TRANS RIGHTS · ONTARIO FOCUS</div>'
+    '<div style="text-align:center;font-family:Georgia,serif;font-style:italic;font-size:14px;color:#93a1b0">the civic shelf · institutions & shared systems</div>'
+   +'<div style="text-align:center;font-size:9px;color:#5c6875;letter-spacing:.2em;margin:4px 0 12px">LAW · RIGHTS · GOVERNANCE · ECONOMICS · PUBLIC INSTITUTIONS</div>'
    +'<div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:10px">'
-   +'<input id="rightsSearch" aria-label="Search rights" placeholder="search tenant, disability, trans rights…" style="flex:1;min-width:180px;background:#0a0d12;border:1px solid #223041;color:#e8e4d8;padding:9px;font:11px ui-monospace,monospace">'
+   +'<input id="rightsSearch" aria-label="Search civic systems" placeholder="search law, rights, governance, economics…" style="flex:1;min-width:180px;background:#0a0d12;border:1px solid #223041;color:#e8e4d8;padding:9px;font:11px ui-monospace,monospace">'
    +'<select id="rightsFilter" aria-label="Filter rights" style="background:#0a0d12;border:1px solid #223041;color:#93a1b0;padding:8px;font:10px ui-monospace,monospace">'
    +'<option value="all">all resources</option>'
    +'<option value="FREE">free resource</option>'
@@ -1604,70 +1609,170 @@ setTimeout(function(){
   hand.style.cssText='display:block;margin:10px auto 0;background:none;border:1px solid #223041;color:#93a1b0;font:10px ui-monospace,Consolas,monospace;letter-spacing:.2em;padding:6px 16px;cursor:pointer';
   card.insertBefore(hand,body);
   var folded=localStorage.getItem('hive_rights_fold')!=='0';
-  function tally(){ var c=card.querySelector('#rightsCount'); return c?c.textContent:'13 doors'; }
+  function tally(){ var c=card.querySelector('#rightsCount'); return c?c.textContent:'18 doors'; }
   function apply(){
     body.style.display=folded?'none':'';
-    hand.textContent=folded?('\u2304 unfold the rights canon · '+tally()):'\u2303 fold the rights canon away';
+    hand.textContent=folded?('\u2304 unfold the civic canon · '+tally()):'\u2303 fold the civic canon away';
   }
   hand.onclick=function(){ folded=!folded; localStorage.setItem('hive_rights_fold',folded?'1':'0'); apply(); };
   apply();
 })();
 </script>
 
-  <script>
-/* ---- the library furniture · five shelves, one piece of furniture · 4D expansion ---- */
+<script>
+/* ---- the four universal canons · natural sciences, computing, humanities, practical living ---- */
 (function(){
-  var SHELVES=['basalShelf','medicalShelf','behavioralShelf','chemistryShelf','rightsShelf'];
-  var LABELS=['engineering','medical','behavioral','chemistry','rights'];
-  
+  if(window.makeEigenShelf) return;
+  var color={PD:'#58a36a',OPEN:'#7fb2d9',FREE:'#7fb2d9',CATALOG:'#5c6875'};
+  window.makeEigenShelf=function(cfg){
+    if(document.getElementById(cfg.id)) return;
+    var host=null, all=document.querySelectorAll('div,section');
+    for(var i=0;i<all.length;i++){
+      if(/the shelf · your books/i.test((all[i].textContent||'').slice(0,200))){host=all[i];break;}
+    }
+    var card=document.createElement('section'); card.id=cfg.id;
+    card.style.cssText='max-width:960px;margin:26px auto 0;border:1px solid #223041;background:#0e141b;padding:16px;font-family:ui-monospace,Consolas,monospace;color:#93a1b0;text-align:left';
+    var head=document.createElement('div'); head.textContent=cfg.heading;
+    head.style.cssText='text-align:center;font-family:Georgia,serif;font-style:italic;font-size:14px;color:#93a1b0'; card.appendChild(head);
+    var sub=document.createElement('div'); sub.textContent=cfg.sub;
+    sub.style.cssText='text-align:center;font-size:9px;color:#5c6875;letter-spacing:.2em;margin:4px 0 12px'; card.appendChild(sub);
+    var controls=document.createElement('div'); controls.style.cssText='display:flex;gap:7px;flex-wrap:wrap;margin-bottom:10px';
+    var search=document.createElement('input'); search.id=cfg.search; search.type='search'; search.setAttribute('aria-label','Search '+cfg.label); search.placeholder=cfg.placeholder;
+    search.style.cssText='flex:1;min-width:180px;background:#0a0d12;border:1px solid #223041;color:#e8e4d8;padding:9px;font:11px ui-monospace,monospace';
+    var filter=document.createElement('select'); filter.id=cfg.filter; filter.setAttribute('aria-label','Filter '+cfg.label);
+    filter.style.cssText='background:#0a0d12;border:1px solid #223041;color:#93a1b0;padding:8px;font:10px ui-monospace,monospace';
+    [['all','all resources'],['OPEN','open textbooks'],['FREE','free reference'],['PD','public domain'],['CATALOG','commercial / library']].forEach(function(o){var op=document.createElement('option');op.value=o[0];op.textContent=o[1];filter.appendChild(op);});
+    controls.appendChild(search);controls.appendChild(filter);card.appendChild(controls);
+    var count=document.createElement('div');count.id=cfg.count;count.style.cssText='font-size:9px;letter-spacing:.12em;color:#5c6875;margin-bottom:8px';card.appendChild(count);
+    var rows=document.createElement('div');rows.id=cfg.rows;card.appendChild(rows);
+    if(host&&host.parentNode)host.parentNode.insertBefore(card,host);else(document.querySelector('main')||document.body).appendChild(card);
+    function render(){
+      var q=search.value.trim().toLowerCase(),f=filter.value;
+      var found=cfg.items.filter(function(b){return(f==='all'||b.tag===f)&&(!q||(b.title+' '+b.author+' '+b.cat+' '+b.note).toLowerCase().indexOf(q)>-1);});
+      count.textContent=found.length+' OF '+cfg.items.length+' RESOURCES';rows.innerHTML='';
+      if(!found.length){var empty=document.createElement('div');empty.textContent='no titles found · clear the filter';empty.style.cssText='padding:12px;text-align:center;color:#5c6875;font-style:italic';rows.appendChild(empty);return;}
+      found.forEach(function(b){
+        var row=document.createElement('div');row.style.cssText='display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:7px 10px;align-items:center;padding:8px 2px;border-bottom:1px solid #1a2430';
+        var tag=document.createElement('span');tag.textContent=b.tag;tag.style.cssText='font-size:8px;letter-spacing:.1em;color:'+(color[b.tag]||'#93a1b0')+';border:1px solid '+(color[b.tag]||'#93a1b0')+';padding:2px 5px';row.appendChild(tag);
+        var info=document.createElement('div');info.style.minWidth='0';
+        var title=document.createElement('div');title.textContent=b.title+' · '+b.author;title.style.cssText='font-size:11px;color:#e8e4d8;line-height:1.5';
+        var meta=document.createElement('div');meta.textContent=b.cat+' · '+b.note;meta.style.cssText='font-size:9px;color:#718091;line-height:1.5';info.appendChild(title);info.appendChild(meta);row.appendChild(info);
+        var a=document.createElement('a');a.href=b.url;a.target='_blank';a.rel='noopener noreferrer';a.textContent=b.kind==='catalog'?'library ↗':'source ↗';a.style.cssText='white-space:nowrap;color:'+(b.kind==='catalog'?'#93a1b0':'#7fb2d9')+';font-size:9px;text-decoration:none;border:1px solid #223041;padding:5px 7px';row.appendChild(a);rows.appendChild(row);
+      });
+    }
+    search.addEventListener('input',render);filter.addEventListener('change',render);render();
+    var body=document.createElement('div');body.id=cfg.body;
+    var kids=[].slice.call(card.children);for(var k=2;k<kids.length;k++)body.appendChild(kids[k]);card.appendChild(body);
+    var hand=document.createElement('button');hand.id=cfg.fold;hand.type='button';
+    hand.style.cssText='display:block;margin:10px auto 0;background:none;border:1px solid #223041;color:#93a1b0;font:10px ui-monospace,Consolas,monospace;letter-spacing:.2em;padding:6px 16px;cursor:pointer';card.insertBefore(hand,body);
+    var folded=localStorage.getItem(cfg.storage)!=='0';
+    function apply(){body.style.display=folded?'none':'';hand.textContent=folded?'⌄ unfold '+cfg.label+' · '+count.textContent:'⌃ fold '+cfg.label+' away';}
+    hand.onclick=function(){folded=!folded;localStorage.setItem(cfg.storage,folded?'1':'0');apply();};apply();
+  };
+  window.makeEigenShelf({id:'naturalShelf',label:'natural sciences',heading:'the natural sciences shelf · the physical world',sub:'MATHEMATICS · PHYSICS · ASTRONOMY · EARTH · ECOLOGY',search:'natSearch',filter:'natFilter',count:'natCount',rows:'natRows',body:'natBody',fold:'natFold',storage:'hive_natural_fold',placeholder:'search physics, astronomy, geology, ecology…',items:[
+    {cat:'physics',title:'University Physics Volume 1',author:'OpenStax',tag:'OPEN',kind:'html',url:'https://openstax.org/details/books/university-physics-volume-1',note:'Open textbook · mechanics and foundational physics.'},
+    {cat:'physics',title:'The Feynman Lectures on Physics',author:'Caltech',tag:'FREE',kind:'html',url:'https://www.feynmanlectures.caltech.edu/',note:'Free online edition of the classic lecture series.'},
+    {cat:'astronomy',title:'NASA Science',author:'NASA',tag:'FREE',kind:'html',url:'https://science.nasa.gov/',note:'Mission-based astronomy and planetary science.'},
+    {cat:'earth science',title:'Physical Geology',author:'OpenGeology',tag:'OPEN',kind:'html',url:'https://opengeology.org/',note:'Open educational geology text.'},
+    {cat:'ecology',title:'Ecology',author:'OpenStax',tag:'OPEN',kind:'html',url:'https://openstax.org/subjects/science',note:'Open science textbook collection and ecology pathways.'},
+    {cat:'mathematics',title:'Project Gutenberg · Mathematics',author:'Project Gutenberg',tag:'PD',kind:'search',url:'https://www.gutenberg.org/ebooks/search/?query=mathematics',note:'Public-domain mathematical works and historical texts.'}
+  ]});
+  window.makeEigenShelf({id:'computingShelf',label:'computing & information',heading:'the computing shelf · systems of information',sub:'PROGRAMMING · AI · NETWORKS · SECURITY · INFORMATION THEORY',search:'compSearch',filter:'compFilter',count:'compCount',rows:'compRows',body:'compBody',fold:'compFold',storage:'hive_computing_fold',placeholder:'search programming, AI, networks, security…',items:[
+    {cat:'programming',title:'The Python Tutorial',author:'Python Software Foundation',tag:'FREE',kind:'html',url:'https://docs.python.org/3/tutorial/',note:'Official Python language tutorial.'},
+    {cat:'computer science',title:'CS50x · Introduction to Computer Science',author:'Harvard University',tag:'FREE',kind:'html',url:'https://cs50.harvard.edu/x/',note:'Free course materials and problem sets.'},
+    {cat:'computer systems',title:'Nand2Tetris',author:'Noam Nisan & Shimon Schocken',tag:'FREE',kind:'html',url:'https://www.nand2tetris.org/',note:'Build a computer system from first principles.'},
+    {cat:'machine learning',title:'The Elements of Statistical Learning',author:'Hastie, Tibshirani & Friedman',tag:'OPEN',kind:'pdf',url:'https://hastie.su.domains/ElemStatLearn/',note:'Author-hosted free textbook.'},
+    {cat:'networks',title:'Computer Networking: Principles, Protocols and Practice',author:'Olivier Bonaventure',tag:'OPEN',kind:'html',url:'https://www.computer-networking.info/',note:'Open networking textbook.'},
+    {cat:'security',title:'OWASP Web Security Testing Guide',author:'OWASP Foundation',tag:'FREE',kind:'html',url:'https://owasp.org/www-project-web-security-testing-guide/',note:'Open web application security reference.'}
+  ]});
+  window.makeEigenShelf({id:'humanitiesShelf',label:'humanities & philosophy',heading:'the humanities shelf · meaning & memory',sub:'PHILOSOPHY · HISTORY · ETHICS · LANGUAGE · CULTURE',search:'humSearch',filter:'humFilter',count:'humCount',rows:'humRows',body:'humBody',fold:'humFold',storage:'hive_humanities_fold',placeholder:'search philosophy, history, ethics, language…',items:[
+    {cat:'philosophy',title:'Stanford Encyclopedia of Philosophy',author:'Stanford University',tag:'FREE',kind:'html',url:'https://plato.stanford.edu/',note:'Peer-reviewed scholarly reference.'},
+    {cat:'history',title:'World History Encyclopedia',author:'World History Foundation',tag:'FREE',kind:'html',url:'https://www.worldhistory.org/',note:'Accessible historical reference articles.'},
+    {cat:'ethics',title:'Ethics · MIT OpenCourseWare',author:'Massachusetts Institute of Technology',tag:'FREE',kind:'html',url:'https://ocw.mit.edu/search/?q=ethics',note:'Open university course materials.'},
+    {cat:'literature',title:'Project Gutenberg',author:'Project Gutenberg',tag:'PD',kind:'html',url:'https://www.gutenberg.org/',note:'Public-domain literature across languages and periods.'},
+    {cat:'language',title:'The Linguistic Society of America',author:'LSA',tag:'FREE',kind:'html',url:'https://www.linguisticsociety.org/',note:'Linguistics research, explainers and resources.'},
+    {cat:'culture',title:'Smithsonian Learning Lab',author:'Smithsonian Institution',tag:'FREE',kind:'html',url:'https://learninglab.si.edu/',note:'Museum collections and learning resources.'}
+  ]});
+  window.makeEigenShelf({id:'practicalShelf',label:'practical living',heading:'the practical shelf · knowledge in use',sub:'FOOD · HOUSING · FINANCE · REPAIR · EVERYDAY SYSTEMS',search:'pracSearch',filter:'pracFilter',count:'pracCount',rows:'pracRows',body:'pracBody',fold:'pracFold',storage:'hive_practical_fold',placeholder:'search food, housing, finance, repair…',items:[
+    {cat:'food & nutrition',title:'Canada’s Food Guide',author:'Government of Canada',tag:'PD',kind:'html',url:'https://food-guide.canada.ca/en/',note:'Official Canadian food and nutrition guidance.'},
+    {cat:'personal finance',title:'Financial Consumer Agency of Canada',author:'Government of Canada',tag:'PD',kind:'html',url:'https://www.canada.ca/en/financial-consumer-agency.html',note:'Budgeting, banking, credit and consumer finance.'},
+    {cat:'housing',title:'Canada Mortgage and Housing Corporation',author:'CMHC',tag:'FREE',kind:'html',url:'https://www.cmhc-schl.gc.ca/',note:'Housing research, renting, maintenance and home information.'},
+    {cat:'home energy',title:'Energy Saver',author:'US Department of Energy',tag:'FREE',kind:'html',url:'https://www.energy.gov/energysaver/energy-saver',note:'Practical home energy and efficiency guidance.'},
+    {cat:'repair & maintenance',title:'iFixit Repair Guides',author:'iFixit',tag:'FREE',kind:'html',url:'https://www.ifixit.com/Guide',note:'Community repair guides for everyday devices.'},
+    {cat:'agriculture',title:'FAO Knowledge Repository',author:'Food and Agriculture Organization',tag:'FREE',kind:'html',url:'https://openknowledge.fao.org/',note:'Open knowledge on food systems and agriculture.'}
+  ]});
+})();
+</script>
+
+  <script>
+/* ---- the library furniture · nine canons, one shared index ---- */
+(function(){
+  var SHELVES=['basalShelf','medicalShelf','behavioralShelf','chemistryShelf','rightsShelf','naturalShelf','computingShelf','humanitiesShelf','practicalShelf'];
+  var LABELS=['engineering','medical','behavioral','chemistry','civic systems','natural sciences','computing','humanities','practical living'];
+  var SEARCH=['basalSearch','medSearch','behSearch','chemSearch','rightsSearch','natSearch','compSearch','humSearch','pracSearch'];
+  var FILTER=['basalFilter','medFilter','behFilter','chemFilter','rightsFilter','natFilter','compFilter','humFilter','pracFilter'];
+  var ROWS=['basalRows','medRows','behRows','chemRows','rightsRows','natRows','compRows','humRows','pracRows'];
+  var saved=null;
   function mount(){
     if(document.getElementById('libraryFurniture')) return true;
-    var all=SHELVES.map(function(id){ return document.getElementById(id); }).filter(Boolean);
-    if(all.length<3) return false;
-    
-    var wrap=document.createElement('section'); wrap.id='libraryFurniture';
+    var all=SHELVES.map(function(id){return document.getElementById(id);});
+    if(all.some(function(x){return !x;})) return false;
+    var wrap=document.createElement('section');wrap.id='libraryFurniture';
     wrap.style.cssText='max-width:960px;margin:30px auto;border:1px solid #241f2b;outline:1px solid #6e1a24;outline-offset:5px;background:#070509;padding:20px 16px 16px';
-    wrap.innerHTML=
-      '<div style="text-align:center;font-family:Georgia,serif;font-style:italic;font-size:15px;color:#cfc6b8;margin-bottom:6px">the library · five canons, one furniture</div>'
-     +'<div style="text-align:center;font-size:9px;color:#6e1a24;letter-spacing:.25em;margin-bottom:14px">ENGINEERING · MEDICAL · BEHAVIORAL · CHEMISTRY · RIGHTS</div>'
-     +'<div id="shelfDock" style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-bottom:16px"></div>'
-     +'<div id="shelfStage"></div>';
-    
-    var first=all[0];
-    if(first&&first.parentNode) first.parentNode.insertBefore(wrap,first);
-    else (document.querySelector('main')||document.body).appendChild(wrap);
-    
-    var dock=wrap.querySelector('#shelfDock');
-    var stage=wrap.querySelector('#shelfStage');
-    
+    wrap.innerHTML='<div style="text-align:center;font-family:Georgia,serif;font-style:italic;font-size:15px;color:#cfc6b8;margin-bottom:6px">the library · nine canons, one furniture</div>'
+      +'<div style="text-align:center;font-size:9px;color:#6e1a24;letter-spacing:.18em;margin-bottom:14px">ENGINEERING · MEDICAL · BEHAVIORAL · CHEMISTRY · CIVIC · NATURAL · COMPUTING · HUMANITIES · PRACTICAL</div>'
+      +'<div style="display:flex;gap:7px;flex-wrap:wrap;margin:0 0 12px"><input id="shelfGlobalSearch" type="search" aria-label="Search all nine shelves" placeholder="search all nine shelves · title, author, subject…" style="flex:1;min-width:220px;background:#0a0d12;border:1px solid #3a3140;color:#e8e4d8;padding:10px;font:11px ui-monospace,monospace"></div>'
+      +'<div id="shelfGlobalStatus" style="font-size:9px;color:#7d7484;letter-spacing:.12em;margin:0 0 8px"></div>'
+      +'<div id="shelfGlobalResults" style="display:none;max-height:360px;overflow-y:auto;margin-bottom:14px;border-top:1px solid #241f2b"></div>'
+      +'<div id="shelfDock" style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-bottom:16px"></div>'
+      +'<div id="shelfStage"></div>';
+    var first=all[0];if(first.parentNode)first.parentNode.insertBefore(wrap,first);else(document.querySelector('main')||document.body).appendChild(wrap);
+    var dock=wrap.querySelector('#shelfDock'),stage=wrap.querySelector('#shelfStage'),buttons=[];
+    function activate(i){
+      all.forEach(function(s,j){s.style.display=j===i?'':'none';var b=buttons[j];b.style.borderColor=j===i?'#6e1a24':'#3a3140';b.style.color=j===i?'#cfc6b8':'#7d7484';b.setAttribute('aria-pressed',j===i?'true':'false');});
+    }
     all.forEach(function(shelf,i){
-      shelf.style.cssText='max-width:none;margin:0;border:none;background:none;padding:0;outline:none';
-      stage.appendChild(shelf);
-      
-      var btn=document.createElement('button');
-      btn.textContent=LABELS[i];
-      btn.style.cssText='background:none;border:1px solid #3a3140;color:#7d7484;font:10px ui-monospace,Consolas,monospace;letter-spacing:.12em;padding:6px 12px;cursor:pointer;transition:all .15s';
-      btn.dataset.idx=i;
-      dock.appendChild(btn);
-      
-      btn.onclick=function(){
-        all.forEach(function(s,j){
-          s.style.display=(j===i)?'':'none';
-          var b=dock.children[j];
-          b.style.borderColor=(j===i)?'#6e1a24':'#3a3140';
-          b.style.color=(j===i)?'#cfc6b8':'#7d7484';
-        });
-      };
+      shelf.style.cssText='max-width:none;margin:0;border:none;background:none;padding:0;outline:none';stage.appendChild(shelf);
+      var btn=document.createElement('button');btn.type='button';btn.textContent=LABELS[i];
+      btn.style.cssText='background:none;border:1px solid #3a3140;color:#7d7484;font:10px ui-monospace,Consolas,monospace;letter-spacing:.08em;padding:7px 10px;cursor:pointer;transition:all .15s';
+      btn.onclick=function(){activate(i);};dock.appendChild(btn);buttons.push(btn);
     });
-    
-    dock.children[0].click();
-    return true;
+    var global=wrap.querySelector('#shelfGlobalSearch'),results=wrap.querySelector('#shelfGlobalResults'),status=wrap.querySelector('#shelfGlobalStatus');
+    function restore(){
+      if(!saved)return;
+      SEARCH.forEach(function(id,i){var el=document.getElementById(id);if(el){el.value=saved.search[i];el.dispatchEvent(new Event('input',{bubbles:true}));}});
+      FILTER.forEach(function(id,i){var el=document.getElementById(id);if(el){el.value=saved.filter[i];el.dispatchEvent(new Event('change',{bubbles:true}));}});
+      saved=null;
+    }
+    function runGlobal(){
+      var q=global.value.trim();results.innerHTML='';
+      if(!q){restore();results.style.display='none';status.textContent='';return;}
+      if(!saved)saved={search:SEARCH.map(function(id){var e=document.getElementById(id);return e?e.value:'';}),filter:FILTER.map(function(id){var e=document.getElementById(id);return e?e.value:'all';})};
+      var total=0;
+      SEARCH.forEach(function(id,i){
+        var input=document.getElementById(id),filter=document.getElementById(FILTER[i]),rows=document.getElementById(ROWS[i]);
+        if(!input||!rows)return;
+        input.value=q;if(filter)filter.value='all';input.dispatchEvent(new Event('input',{bubbles:true}));
+        Array.prototype.slice.call(rows.children).forEach(function(row){
+          if(!row.querySelector('a'))return;
+          total++;
+          var item=document.createElement('div');item.style.cssText='display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:9px 4px;border-bottom:1px solid #1a2430';
+          var left=document.createElement('div');left.style.minWidth='0';
+          var label=document.createElement('div');label.textContent=LABELS[i];label.style.cssText='font-size:8px;letter-spacing:.14em;color:#7d7484;margin-bottom:3px';left.appendChild(label);
+          var info=row.children[1];if(info)left.appendChild(info.cloneNode(true));item.appendChild(left);
+          var actions=document.createElement('div');actions.style.cssText='display:flex;gap:5px;align-items:center';
+          var link=row.querySelector('a').cloneNode(true);link.style.cssText+=';font-size:9px';actions.appendChild(link);
+          var open=document.createElement('button');open.type='button';open.textContent='shelf';open.style.cssText='background:none;border:1px solid #3a3140;color:#cfc6b8;font:9px ui-monospace,monospace;padding:5px 7px;cursor:pointer';
+          open.onclick=function(){activate(i);results.style.display='none';status.textContent='';};actions.appendChild(open);item.appendChild(actions);results.appendChild(item);
+        });
+      });
+      results.style.display='block';status.textContent=total+' MATCHING RESOURCES · ACROSS '+SHELVES.length+' CANONS';
+      if(!total){var empty=document.createElement('div');empty.textContent='no matching resources · try another term';empty.style.cssText='padding:14px;text-align:center;color:#7d7484;font-size:10px';results.appendChild(empty);}
+    }
+    global.addEventListener('input',runGlobal);
+    activate(0);return true;
   }
-  
-  if(!mount()){
-    var t=setInterval(function(){ if(mount()) clearInterval(t); },700);
-    setTimeout(function(){ clearInterval(t); },12000);
-  }
+  if(!mount()){var t=setInterval(function(){if(mount())clearInterval(t);},700);setTimeout(function(){clearInterval(t);},15000);}
 })();
 </script>
 
