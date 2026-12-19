@@ -1445,5 +1445,231 @@ setTimeout(function(){
 })();
 </script>
 
+  <script>
+/* ---- the chemistry shelf · purification & practical chemistry ---- */
+(function(){
+  if(document.getElementById('chemistryShelf')) return;
+  var C=[
+    {cat:'water treatment',title:'Water Treatment Plant Design',author:'AWWA/ASCE',tag:'CATALOG',kind:'catalog',url:'https://openlibrary.org/search?q=Water+Treatment+Plant+Design',note:'Commercial textbook · library lookup.'},
+    {cat:'water treatment',title:'EPA Small Systems Drinking Water Treatment',author:'US EPA',tag:'PD',kind:'html',url:'https://www.epa.gov/dwstandards-regulations',note:'Public-domain government guidelines.'},
+    {cat:'distillation',title:'The Alcohol Textbook',author:'Jacques et al.',tag:'CATALOG',kind:'catalog',url:'https://openlibrary.org/search?q=Alcohol+Textbook+Jacques',note:'Commercial textbook · library lookup.'},
+    {cat:'distillation',title:'Distillation Design',author:'Henry Kister',tag:'CATALOG',kind:'catalog',url:'https://openlibrary.org/search?q=Distillation+Design+Kister',note:'Commercial textbook · library lookup.'},
+    {cat:'organic chemistry',title:'Organic Chemistry',author:'Clayden et al.',tag:'CATALOG',kind:'catalog',url:'https://openlibrary.org/search?q=Organic+Chemistry+Clayden',note:'Commercial textbook · library lookup.'},
+    {cat:'organic chemistry',title:'Organic Chemistry Tutor (YouTube)',author:'The Organic Chemistry Tutor',tag:'FREE',kind:'html',url:'https://www.youtube.com/c/TheOrganicChemistryTutor',note:'Free video tutorials.'},
+    {cat:'inorganic',title:'Inorganic Chemistry',author:'Shriver & Atkins',tag:'CATALOG',kind:'catalog',url:'https://openlibrary.org/search?q=Inorganic+Chemistry+Shriver+Atkins',note:'Commercial textbook · library lookup.'},
+    {cat:'practical chemistry',title:'The Anarchist Cookbook',author:'William Powell',tag:'CATALOG',kind:'catalog',url:'https://openlibrary.org/search?q=Anarchist+Cookbook',note:'Controversial reference · verify local laws.'},
+    {cat:'practical chemistry',title:'Home Chemistry Experiments',author:'Robert Bruce Thompson',tag:'CATALOG',kind:'catalog',url:'https://openlibrary.org/search?q=Home+Chemistry+Experiments+Thompson',note:'Commercial book · library lookup.'},
+    {cat:'safety',title:'NIOSH Pocket Guide to Chemical Hazards',author:'CDC/NIOSH',tag:'PD',kind:'html',url:'https://www.cdc.gov/niosh/npg/',note:'Public-domain government reference.'},
+    {cat:'safety',title:'Prudent Practices in the Laboratory',author:'National Research Council',tag:'OPEN',kind:'html',url:'https://nap.nationalacademies.org/catalog/12654/prudent-practices-in-the-laboratory-handling-and-management-of-chemical',note:'Open-access National Academies publication.'}
+  ];
+  var color={PD:'#58a36a',OPEN:'#7fb2d9',FREE:'#7fb2d9',CATALOG:'#5c6875'};
+  var host=null, all=document.querySelectorAll('div,section');
+  for(var i=0;i<all.length;i++){ if(/the shelf · your books/i.test((all[i].textContent||'').slice(0,200))){ host=all[i]; break; } }
+  var card=document.createElement('section'); card.id='chemistryShelf';
+  card.style.cssText='max-width:960px;margin:26px auto 0;border:1px solid #223041;background:#0e141b;padding:16px;font-family:ui-monospace,Consolas,monospace;color:#93a1b0;text-align:left';
+  card.innerHTML=
+    '<div style="text-align:center;font-family:Georgia,serif;font-style:italic;font-size:14px;color:#93a1b0">the chemistry shelf · purification & practical chemistry</div>'
+   +'<div style="text-align:center;font-size:9px;color:#5c6875;letter-spacing:.2em;margin:4px 0 12px">WATER TREATMENT · DISTILLATION · SAFETY · VERIFIED SOURCES</div>'
+   +'<div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:10px">'
+   +'<input id="chemSearch" aria-label="Search chemistry" placeholder="search purification, distillation, safety…" style="flex:1;min-width:180px;background:#0a0d12;border:1px solid #223041;color:#e8e4d8;padding:9px;font:11px ui-monospace,monospace">'
+   +'<select id="chemFilter" aria-label="Filter chemistry" style="background:#0a0d12;border:1px solid #223041;color:#93a1b0;padding:8px;font:10px ui-monospace,monospace">'
+   +'<option value="all">all resources</option>'
+   +'<option value="OPEN">open access</option>'
+   +'<option value="FREE">free reference</option>'
+   +'<option value="PD">public domain</option>'
+   +'<option value="CATALOG">commercial / library</option>'
+   +'</select></div>'
+   +'<div id="chemCount" style="font-size:9px;letter-spacing:.12em;color:#5c6875;margin-bottom:8px"></div>'
+   +'<div id="chemRows"></div>';
+  if(host&&host.parentNode) host.parentNode.insertBefore(card,host);
+  else (document.querySelector('main')||document.body).appendChild(card);
+  var search=card.querySelector('#chemSearch'), filter=card.querySelector('#chemFilter'), rows=card.querySelector('#chemRows');
+  function esc(v){ return String(v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+  function render(){
+    var q=search.value.trim().toLowerCase(), f=filter.value;
+    var found=C.filter(function(b){ return (f==='all'||b.tag===f)&&(!q||((b.title+' '+b.author+' '+b.cat+' '+b.note).toLowerCase().indexOf(q)>-1)); });
+    card.querySelector('#chemCount').textContent=found.length+' OF '+C.length+' RESOURCES · '+C.filter(function(x){return x.kind==='pdf';}).length+' DIRECT PDF FILES';
+    rows.innerHTML='';
+    if(!found.length){ rows.innerHTML='<div style="padding:12px;text-align:center;color:#5c6875;font-style:italic">no titles found · clear the filter</div>'; return; }
+    found.forEach(function(b){
+      var row=document.createElement('div');
+      row.style.cssText='display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:7px 10px;align-items:center;padding:8px 2px;border-bottom:1px solid #1a2430';
+      var tag=document.createElement('span'); tag.textContent=b.tag;
+      tag.style.cssText='font-size:8px;letter-spacing:.1em;color:'+(color[b.tag]||'#93a1b0')+';border:1px solid '+(color[b.tag]||'#93a1b0')+';padding:2px 5px';
+      row.appendChild(tag);
+      var info=document.createElement('div'); info.style.minWidth='0';
+      var title=document.createElement('div'); title.textContent=b.title+' · '+b.author;
+      title.style.cssText='font-size:11px;color:#e8e4d8;line-height:1.5';
+      var meta=document.createElement('div'); meta.textContent=b.cat+' · '+b.note;
+      meta.style.cssText='font-size:9px;color:#718091;line-height:1.5';
+      info.appendChild(title); info.appendChild(meta); row.appendChild(info);
+      var a=document.createElement('a'); a.href=b.url; a.target='_blank'; a.rel='noopener noreferrer';
+      a.textContent=b.kind==='pdf'?'open PDF ↗':b.kind==='catalog'?'library ↗':'source ↗';
+      a.style.cssText='white-space:nowrap;color:'+(b.kind==='catalog'?'#93a1b0':'#7fb2d9')+';font-size:9px;text-decoration:none;border:1px solid #223041;padding:5px 7px';
+      row.appendChild(a); rows.appendChild(row);
+    });
+  }
+  search.addEventListener('input',render); filter.addEventListener('change',render); render();
+  /* ---- the fold ---- */
+  var body=document.createElement('div'); body.id='chemBody';
+  var kids=[].slice.call(card.children);
+  for(var i=2;i<kids.length;i++) body.appendChild(kids[i]);
+  card.appendChild(body);
+  var hand=document.createElement('button'); hand.id='chemFold';
+  hand.style.cssText='display:block;margin:10px auto 0;background:none;border:1px solid #223041;color:#93a1b0;font:10px ui-monospace,Consolas,monospace;letter-spacing:.2em;padding:6px 16px;cursor:pointer';
+  card.insertBefore(hand,body);
+  var folded=localStorage.getItem('hive_chemistry_fold')!=='0';
+  function tally(){ var c=card.querySelector('#chemCount'); return c?c.textContent:'11 doors'; }
+  function apply(){
+    body.style.display=folded?'none':'';
+    hand.textContent=folded?('\u2304 unfold the chemistry canon · '+tally()):'\u2303 fold the chemistry canon away';
+  }
+  hand.onclick=function(){ folded=!folded; localStorage.setItem('hive_chemistry_fold',folded?'1':'0'); apply(); };
+  apply();
+})();
+</script>
+
+<script>
+/* ---- the rights shelf · legal knowledge & navigating systems ---- */
+(function(){
+  if(document.getElementById('rightsShelf')) return;
+  var C=[
+    {cat:'tenant rights',title:'Every Tenant\'s Rights Guide',author:'Nolo',tag:'CATALOG',kind:'catalog',url:'https://openlibrary.org/search?q=Every+Tenants+Rights+Guide+Nolo',note:'Commercial book · library lookup.'},
+    {cat:'tenant rights',title:'Ontario Residential Tenancies Act',author:'Government of Ontario',tag:'PD',kind:'html',url:'https://www.ontario.ca/laws/statute/06r17',note:'Public-domain provincial law.'},
+    {cat:'tenant rights',title:'Landlord and Tenant Board (Ontario)',author:'LTB Ontario',tag:'PD',kind:'html',url:'https://tribunalsontario.ca/ltb/',note:'Public-domain government resource.'},
+    {cat:'disability rights',title:'Disability Rights Law',author:'Ruth O\'Brien',tag:'CATALOG',kind:'catalog',url:'https://openlibrary.org/search?q=Disability+Rights+Law+OBrien',note:'Commercial book · library lookup.'},
+    {cat:'disability rights',title:'Americans with Disabilities Act',author:'US DOJ',tag:'PD',kind:'html',url:'https://www.ada.gov/',note:'Public-domain federal law.'},
+    {cat:'disability rights',title:'Ontario Disability Support Program',author:'Government of Ontario',tag:'PD',kind:'html',url:'https://www.ontario.ca/page/ontario-disability-support-program',note:'Public-domain government resource.'},
+    {cat:'trans rights',title:'Transgender Rights',author:'Paisley Currah et al.',tag:'CATALOG',kind:'catalog',url:'https://openlibrary.org/search?q=Transgender+Rights+Currah',note:'Commercial book · library lookup.'},
+    {cat:'trans rights',title:'Ontario Human Rights Code',author:'Government of Ontario',tag:'PD',kind:'html',url:'https://www.ontario.ca/laws/statute/90h19',note:'Public-domain provincial law.'},
+    {cat:'trans rights',title:'Trans Care BC Resources',author:'Providence Health',tag:'FREE',kind:'html',url:'https://www.transcarebc.ca/',note:'Free Canadian resource.'},
+    {cat:'consumer rights',title:'Consumer Protection Law',author:'National Consumer Law Center',tag:'CATALOG',kind:'catalog',url:'https://openlibrary.org/search?q=Consumer+Protection+Law+NCLC',note:'Commercial book · library lookup.'},
+    {cat:'consumer rights',title:'Ontario Consumer Protection Act',author:'Government of Ontario',tag:'PD',kind:'html',url:'https://www.ontario.ca/laws/statute/02c30',note:'Public-domain provincial law.'},
+    {cat:'legal aid',title:'Legal Aid Ontario',author:'LAO',tag:'PD',kind:'html',url:'https://www.legalaid.on.ca/',note:'Public-domain government resource.'},
+    {cat:'legal aid',title:'Community Legal Clinics (Ontario)',author:'LAO',tag:'PD',kind:'html',url:'https://www.legalaid.on.ca/en/getting/community-legal-clinics/',note:'Public-domain government resource.'}
+  ];
+  var color={PD:'#58a36a',OPEN:'#7fb2d9',FREE:'#7fb2d9',CATALOG:'#5c6875'};
+  var host=null, all=document.querySelectorAll('div,section');
+  for(var i=0;i<all.length;i++){ if(/the shelf · your books/i.test((all[i].textContent||'').slice(0,200))){ host=all[i]; break; } }
+  var card=document.createElement('section'); card.id='rightsShelf';
+  card.style.cssText='max-width:960px;margin:26px auto 0;border:1px solid #223041;background:#0e141b;padding:16px;font-family:ui-monospace,Consolas,monospace;color:#93a1b0;text-align:left';
+  card.innerHTML=
+    '<div style="text-align:center;font-family:Georgia,serif;font-style:italic;font-size:14px;color:#93a1b0">the rights shelf · legal knowledge & navigating systems</div>'
+   +'<div style="text-align:center;font-size:9px;color:#5c6875;letter-spacing:.2em;margin:4px 0 12px">TENANT RIGHTS · DISABILITY LAW · TRANS RIGHTS · ONTARIO FOCUS</div>'
+   +'<div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:10px">'
+   +'<input id="rightsSearch" aria-label="Search rights" placeholder="search tenant, disability, trans rights…" style="flex:1;min-width:180px;background:#0a0d12;border:1px solid #223041;color:#e8e4d8;padding:9px;font:11px ui-monospace,monospace">'
+   +'<select id="rightsFilter" aria-label="Filter rights" style="background:#0a0d12;border:1px solid #223041;color:#93a1b0;padding:8px;font:10px ui-monospace,monospace">'
+   +'<option value="all">all resources</option>'
+   +'<option value="FREE">free resource</option>'
+   +'<option value="PD">public domain</option>'
+   +'<option value="CATALOG">commercial / library</option>'
+   +'</select></div>'
+   +'<div id="rightsCount" style="font-size:9px;letter-spacing:.12em;color:#5c6875;margin-bottom:8px"></div>'
+   +'<div id="rightsRows"></div>';
+  if(host&&host.parentNode) host.parentNode.insertBefore(card,host);
+  else (document.querySelector('main')||document.body).appendChild(card);
+  var search=card.querySelector('#rightsSearch'), filter=card.querySelector('#rightsFilter'), rows=card.querySelector('#rightsRows');
+  function esc(v){ return String(v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+  function render(){
+    var q=search.value.trim().toLowerCase(), f=filter.value;
+    var found=C.filter(function(b){ return (f==='all'||b.tag===f)&&(!q||((b.title+' '+b.author+' '+b.cat+' '+b.note).toLowerCase().indexOf(q)>-1)); });
+    card.querySelector('#rightsCount').textContent=found.length+' OF '+C.length+' RESOURCES';
+    rows.innerHTML='';
+    if(!found.length){ rows.innerHTML='<div style="padding:12px;text-align:center;color:#5c6875;font-style:italic">no titles found · clear the filter</div>'; return; }
+    found.forEach(function(b){
+      var row=document.createElement('div');
+      row.style.cssText='display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:7px 10px;align-items:center;padding:8px 2px;border-bottom:1px solid #1a2430';
+      var tag=document.createElement('span'); tag.textContent=b.tag;
+      tag.style.cssText='font-size:8px;letter-spacing:.1em;color:'+(color[b.tag]||'#93a1b0')+';border:1px solid '+(color[b.tag]||'#93a1b0')+';padding:2px 5px';
+      row.appendChild(tag);
+      var info=document.createElement('div'); info.style.minWidth='0';
+      var title=document.createElement('div'); title.textContent=b.title+' · '+b.author;
+      title.style.cssText='font-size:11px;color:#e8e4d8;line-height:1.5';
+      var meta=document.createElement('div'); meta.textContent=b.cat+' · '+b.note;
+      meta.style.cssText='font-size:9px;color:#718091;line-height:1.5';
+      info.appendChild(title); info.appendChild(meta); row.appendChild(info);
+      var a=document.createElement('a'); a.href=b.url; a.target='_blank'; a.rel='noopener noreferrer';
+      a.textContent=b.kind==='catalog'?'library ↗':'source ↗';
+      a.style.cssText='white-space:nowrap;color:'+(b.kind==='catalog'?'#93a1b0':'#7fb2d9')+';font-size:9px;text-decoration:none;border:1px solid #223041;padding:5px 7px';
+      row.appendChild(a); rows.appendChild(row);
+    });
+  }
+  search.addEventListener('input',render); filter.addEventListener('change',render); render();
+  /* ---- the fold ---- */
+  var body=document.createElement('div'); body.id='rightsBody';
+  var kids=[].slice.call(card.children);
+  for(var i=2;i<kids.length;i++) body.appendChild(kids[i]);
+  card.appendChild(body);
+  var hand=document.createElement('button'); hand.id='rightsFold';
+  hand.style.cssText='display:block;margin:10px auto 0;background:none;border:1px solid #223041;color:#93a1b0;font:10px ui-monospace,Consolas,monospace;letter-spacing:.2em;padding:6px 16px;cursor:pointer';
+  card.insertBefore(hand,body);
+  var folded=localStorage.getItem('hive_rights_fold')!=='0';
+  function tally(){ var c=card.querySelector('#rightsCount'); return c?c.textContent:'13 doors'; }
+  function apply(){
+    body.style.display=folded?'none':'';
+    hand.textContent=folded?('\u2304 unfold the rights canon · '+tally()):'\u2303 fold the rights canon away';
+  }
+  hand.onclick=function(){ folded=!folded; localStorage.setItem('hive_rights_fold',folded?'1':'0'); apply(); };
+  apply();
+})();
+</script>
+
+  <script>
+/* ---- the library furniture · five shelves, one piece of furniture · 4D expansion ---- */
+(function(){
+  var SHELVES=['basalShelf','medicalShelf','behavioralShelf','chemistryShelf','rightsShelf'];
+  var LABELS=['engineering','medical','behavioral','chemistry','rights'];
+  
+  function mount(){
+    if(document.getElementById('libraryFurniture')) return true;
+    var all=SHELVES.map(function(id){ return document.getElementById(id); }).filter(Boolean);
+    if(all.length<3) return false;
+    
+    var wrap=document.createElement('section'); wrap.id='libraryFurniture';
+    wrap.style.cssText='max-width:960px;margin:30px auto;border:1px solid #241f2b;outline:1px solid #6e1a24;outline-offset:5px;background:#070509;padding:20px 16px 16px';
+    wrap.innerHTML=
+      '<div style="text-align:center;font-family:Georgia,serif;font-style:italic;font-size:15px;color:#cfc6b8;margin-bottom:6px">the library · five canons, one furniture</div>'
+     +'<div style="text-align:center;font-size:9px;color:#6e1a24;letter-spacing:.25em;margin-bottom:14px">ENGINEERING · MEDICAL · BEHAVIORAL · CHEMISTRY · RIGHTS</div>'
+     +'<div id="shelfDock" style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-bottom:16px"></div>'
+     +'<div id="shelfStage"></div>';
+    
+    var first=all[0];
+    if(first&&first.parentNode) first.parentNode.insertBefore(wrap,first);
+    else (document.querySelector('main')||document.body).appendChild(wrap);
+    
+    var dock=wrap.querySelector('#shelfDock');
+    var stage=wrap.querySelector('#shelfStage');
+    
+    all.forEach(function(shelf,i){
+      shelf.style.cssText='max-width:none;margin:0;border:none;background:none;padding:0;outline:none';
+      stage.appendChild(shelf);
+      
+      var btn=document.createElement('button');
+      btn.textContent=LABELS[i];
+      btn.style.cssText='background:none;border:1px solid #3a3140;color:#7d7484;font:10px ui-monospace,Consolas,monospace;letter-spacing:.12em;padding:6px 12px;cursor:pointer;transition:all .15s';
+      btn.dataset.idx=i;
+      dock.appendChild(btn);
+      
+      btn.onclick=function(){
+        all.forEach(function(s,j){
+          s.style.display=(j===i)?'':'none';
+          var b=dock.children[j];
+          b.style.borderColor=(j===i)?'#6e1a24':'#3a3140';
+          b.style.color=(j===i)?'#cfc6b8':'#7d7484';
+        });
+      };
+    });
+    
+    dock.children[0].click();
+    return true;
+  }
+  
+  if(!mount()){
+    var t=setInterval(function(){ if(mount()) clearInterval(t); },700);
+    setTimeout(function(){ clearInterval(t); },12000);
+  }
+})();
+</script>
+
 </body>
 </html>
