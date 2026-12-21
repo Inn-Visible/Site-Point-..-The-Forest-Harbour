@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#0a0d12"><title>applied study · field guide | Eigen</title>
+<style>
+:root{--bg:#0a0d12;--panel:#0e141b;--line:#223041;--ink:#e8e4d8;--dim:#93a1b0;--blue:#7fb2d9;--green:#58a36a;--mono:ui-monospace,Consolas,monospace;--serif:Georgia,serif}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--mono);padding:20px 14px 50px}header,main{max-width:960px;margin:auto}header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding:8px 0 14px;gap:12px}header a{color:var(--dim);text-decoration:none;font-size:10px;letter-spacing:.12em}main{padding-top:22px}#fieldGuide{max-width:960px;margin:0 auto;padding:18px 18px 14px;border:1px solid var(--line);background:linear-gradient(145deg,rgba(14,20,27,.96),rgba(8,12,17,.98));color:var(--dim);text-align:left}#fieldGuide .fg-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-bottom:10px;border-bottom:1px solid var(--line)}#fieldGuide .fg-title{font:italic 17px var(--serif);color:var(--ink)}#fieldGuide .fg-count{font-size:9px;letter-spacing:.14em;color:#687887}#fieldGuide .fg-intro{max-width:760px;margin:10px 0 14px;font-size:11px;line-height:1.7;color:var(--dim)}#fieldGuide #credentialSearch{width:100%;background:#0a0d12;border:1px solid var(--line);color:var(--ink);padding:10px;font:16px var(--mono);outline:none}#fieldGuide #credentialSearch:focus{border-color:var(--green)}#fieldGuide .fg-groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}#fieldGuide .fg-group{border-top:2px solid #314438;padding:10px 10px 4px;background:rgba(4,8,12,.28);min-width:0}#fieldGuide .fg-group h3{font:italic 13px var(--serif);color:#cfc6b8;margin:0 0 3px}#fieldGuide .fg-note{font-size:9px;line-height:1.5;color:#687887;margin-bottom:7px}#fieldGuide .fg-item{padding:9px 0;border-top:1px solid rgba(34,48,65,.7)}#fieldGuide .fg-item[hidden],#fieldGuide .fg-group[hidden]{display:none}#fieldGuide .fg-name{font-size:11px;line-height:1.45;color:var(--ink)}#fieldGuide .fg-detail{font-size:10px;line-height:1.55;color:#8795a3;margin:3px 0 5px}#fieldGuide .fg-link{font-size:9px;color:var(--blue);text-decoration:none;border-bottom:1px solid #31465a;padding-bottom:1px}#fieldGuide .fg-foot{margin-top:12px;padding-top:9px;border-top:1px solid var(--line);font-size:9px;line-height:1.6;color:#657382}@media(max-width:640px){body{padding:12px 9px 36px}#fieldGuide{padding:13px 11px}#fieldGuide .fg-groups{grid-template-columns:1fr;gap:7px}#fieldGuide .fg-group{padding:9px 8px 3px}}
+</style></head><body>
+<header><span style="font-size:12px;letter-spacing:.22em;color:#d9a83a">EIGEN · APPLIED STUDY</span><a href="gate.html">↩ THE RESEARCH GATE</a></header>
+<main><section id="fieldGuide"></section></main>
+<script>
+(function(){
+  if(document.getElementById('fieldGuide').dataset.mounted) return;
+  var groups=[
+    {name:'resilience',note:'prepare for incidents; understand response systems',items:[
+      {name:'FEMA Emergency Management Institute',detail:'Emergency management courses and independent study for preparedness and response.',provider:'FEMA training',url:'https://training.fema.gov/is/'}
+    ]},
+    {name:'web & discovery',note:'build for the web; help people find and understand information',items:[
+      {name:'freeCodeCamp · Responsive Web Design',detail:'Practice HTML, CSS and responsive page construction by building projects.',provider:'freeCodeCamp',url:'https://www.freecodecamp.org/learn/2022/responsive-web-design/'},
+      {name:'Google Search',detail:'Explore the current Search-related learning and certification options in Skillshop.',provider:'Google Skillshop',url:'https://skillshop.withgoogle.com/'},
+      {name:'Semrush · SEO Toolkit',detail:'Learn search visibility, keyword research and site optimization.',provider:'Semrush Academy',url:'https://www.semrush.com/academy/'},
+      {name:'HubSpot · Inbound Marketing',detail:'Study audience-led content, customer journeys and inbound strategy.',provider:'HubSpot Academy',url:'https://academy.hubspot.com/courses/inbound-marketing'},
+      {name:'Google Analytics',detail:'Explore analytics training and the current measurement credential pathway.',provider:'Google Skillshop',url:'https://skillshop.withgoogle.com/'}
+    ]},
+    {name:'automation & operations',note:'make repeatable work visible, traceable and less manual',items:[
+      {name:'UiPath · Robotic Process Automation',detail:'Learn how software robots handle structured, repetitive digital workflows.',provider:'UiPath Academy',url:'https://academy.uipath.com/'},
+      {name:'Atlassian · Jira Fundamentals',detail:'Practice issue tracking, project workflows and team coordination.',provider:'Atlassian University',url:'https://university.atlassian.com/'}
+    ]},
+    {name:'data & machine learning',note:'work with datasets; test models against evidence',items:[
+      {name:'Kaggle · Machine Learning',detail:'Use short lessons and hands-on notebooks to practise applied machine learning.',provider:'Kaggle Learn',url:'https://www.kaggle.com/learn'}
+    ]},
+    {name:'business foundations',note:'learn the language and structure behind organizations',items:[
+      {name:'Saylor · Business Administration',detail:'Build a grounding in core business topics through structured study.',provider:'Saylor Academy',url:'https://learn.saylor.org/'}
+    ]}
+  ];
+  var sec=document.getElementById('fieldGuide');
+  sec.innerHTML='<style>'+
+    '#fieldGuide{max-width:960px;margin:26px auto 0;padding:18px 18px 14px;border:1px solid #223041;background:linear-gradient(145deg,rgba(14,20,27,.96),rgba(8,12,17,.98));color:#93a1b0;font-family:ui-monospace,Consolas,monospace;text-align:left}'+
+    '#fieldGuide .fg-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-bottom:10px;border-bottom:1px solid #223041}'+
+    '#fieldGuide .fg-title{font:italic 16px Georgia,serif;color:#e8e4d8}'+
+    '#fieldGuide .fg-count{font-size:9px;letter-spacing:.14em;color:#687887}'+
+    '#fieldGuide .fg-intro{max-width:720px;margin:10px 0 14px;font-size:11px;line-height:1.7;color:#93a1b0}'+
+    '#fieldGuide #credentialSearch{width:100%;background:#0a0d12;border:1px solid #223041;color:#e8e4d8;padding:9px 10px;font:11px ui-monospace,Consolas,monospace;outline:none}'+
+    '#fieldGuide #credentialSearch:focus{border-color:#58a36a}'+
+    '#fieldGuide .fg-groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}'+
+    '#fieldGuide .fg-group{border-top:2px solid #314438;padding:10px 10px 4px;background:rgba(4,8,12,.28);min-width:0}'+
+    '#fieldGuide .fg-group h3{font:italic 13px Georgia,serif;color:#cfc6b8;margin:0 0 3px}'+
+    '#fieldGuide .fg-note{font-size:9px;line-height:1.5;color:#687887;margin-bottom:7px}'+
+    '#fieldGuide .fg-item{padding:9px 0;border-top:1px solid rgba(34,48,65,.7)}'+
+    '#fieldGuide .fg-item[hidden],#fieldGuide .fg-group[hidden]{display:none}'+
+    '#fieldGuide .fg-name{font-size:11px;line-height:1.45;color:#e8e4d8}'+
+    '#fieldGuide .fg-detail{font-size:10px;line-height:1.55;color:#8795a3;margin:3px 0 5px}'+
+    '#fieldGuide .fg-link{font-size:9px;color:#7fb2d9;text-decoration:none;border-bottom:1px solid #31465a;padding-bottom:1px}'+
+    '#fieldGuide .fg-link:hover{color:#e8e4d8;border-color:#e8e4d8}'+
+    '#fieldGuide .fg-foot{margin-top:12px;padding-top:9px;border-top:1px solid #223041;font-size:9px;line-height:1.6;color:#657382}'+
+    '@media(max-width:640px){#fieldGuide{padding:13px 11px}#fieldGuide .fg-groups{grid-template-columns:1fr;gap:7px}#fieldGuide .fg-group{padding:9px 8px 3px}#fieldGuide #credentialSearch{font-size:16px}}'+
+    '</style>'+
+    '<div class="fg-head"><div class="fg-title">applied study · field guide</div><div class="fg-count" id="credentialCount">10 PATHWAYS</div></div>'+
+    '<p class="fg-intro">A set of practical starting points across systems, web, operations, data and business. These are not all the same kind of award: some are courses or practice modules, others may offer a formal certificate. Check each provider for current requirements.</p>'+
+    '<input id="credentialSearch" type="search" aria-label="Filter learning pathways" placeholder="filter by subject, skill or provider…">'+
+    '<div class="fg-groups" id="credentialRows"></div>'+
+    '<div class="fg-foot">Initial discovery source: Chill Dude Explains, “Free Certifications That Are Worth More Than a Degree” (22 Jul 2026). The grouping and descriptions here are Eigen’s own; provider pages are the authoritative source for current details.</div>';
+  sec.dataset.mounted='1';
+  var rows=sec.querySelector('#credentialRows'),input=sec.querySelector('#credentialSearch'),count=sec.querySelector('#credentialCount');
+  var total=groups.reduce(function(n,g){return n+g.items.length;},0);
+  function make(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e;}
+  groups.forEach(function(g){
+    var panel=make('section','fg-group');panel.appendChild(make('h3','',g.name));panel.appendChild(make('div','fg-note',g.note));
+    g.items.forEach(function(x){
+      var item=make('article','fg-item');item.setAttribute('data-search',(g.name+' '+g.note+' '+x.name+' '+x.detail+' '+x.provider).toLowerCase());
+      item.appendChild(make('div','fg-name',x.name));item.appendChild(make('p','fg-detail',x.detail));
+      var a=make('a','fg-link',x.provider+' ↗');a.href=x.url;a.target='_blank';a.rel='noopener noreferrer';item.appendChild(a);panel.appendChild(item);
+    });
+    rows.appendChild(panel);
+  });
+  function filter(){
+    var q=input.value.trim().toLowerCase(),shown=0;
+    Array.prototype.forEach.call(rows.children,function(panel){
+      var n=0;Array.prototype.forEach.call(panel.querySelectorAll('.fg-item'),function(item){var yes=!q||item.getAttribute('data-search').indexOf(q)>-1;item.hidden=!yes;if(yes)n++;});
+      panel.hidden=n===0;shown+=n;
+    });
+    count.textContent=shown+' / '+total+' PATHWAYS';
+  }
+  input.addEventListener('input',filter);
+
+})();
+</script></body></html>
